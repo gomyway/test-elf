@@ -1,0 +1,13 @@
+{
+  "id": "chatcmpl-mock-0001",
+  "object": "chat.completion",
+  "model": "accounts/fireworks/models/llama-v3p1-8b-instruct",
+  "choices": [
+    {
+      "index": 0,
+      "message": { "role": "assistant", "content": "pong" },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 18, "completion_tokens": 1, "total_tokens": 19 }
+}

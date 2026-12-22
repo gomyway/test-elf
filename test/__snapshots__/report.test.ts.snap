@@ -1,0 +1,44 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderMarkdown > matches the snapshot 1`] = `
+"<!-- testgap -->
+
+### TestGap
+
+2 generated, 4 pass on head, 1 verified, 1 dropped, 1 failed baseline (mocked)
+
+<details>
+<summary><code>src/price.ts#applyDiscount</code> — kept <code>.testgap/applyDiscount.testgap.test.ts</code></summary>
+
+Caught 2 of 6 mutants:
+
+- \`src/price.ts#applyDiscount#m1\` (flip < to >) at src/price.ts:15
+- \`src/price.ts#applyDiscount#m6\` (flip - to +) at src/price.ts:18
+
+\`\`\`ts
+import { describe, expect, it } from "vitest";
+import { applyDiscount } from "../src/price.js";
+
+describe("applyDiscount", () => {
+  it("discounts and rounds to cents", () => {
+    expect(applyDiscount(19.99, 10)).toBe(17.99);
+  });
+});
+\`\`\`
+
+</details>
+
+## Dropped tests
+
+- \`.testgap/parseCoupon.testgap.test.ts\` (\`src/coupon.ts#parseCoupon\`): passed all 6 mutants
+- \`.testgap/clamp.testgap.test.ts\` (\`src/util.ts#clamp\`): failed on the unchanged head
+
+## Run details
+
+- Model reported by the provider: \`accounts/fireworks/models/fixture-reported\`
+- tokens: 1000
+- estimated cost: not estimated (Approximate public list price, USD per 1M tokens; verify against the provider's pricing page.)
+- duration: 1234 ms
+- version: 0.1.0
+"
+`;

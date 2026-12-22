@@ -1,0 +1,37 @@
+{
+  "note": "Ordered mocked chat-completion responses for the generate acceptance run. Mocked evidence only: no network call is made. Response 0 answers the first generated function (parseCoupon), response 1 the second (applyDiscount); when there are more requests the last response is repeated.",
+  "responses": [
+    {
+      "id": "chatcmpl-mock-generate-0",
+      "object": "chat.completion",
+      "model": "accounts/fireworks/models/llama-v3p1-8b-instruct",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "import { describe, expect, it } from \"vitest\";\nimport { parseCoupon } from \"../src/coupon.js\";\n\ndescribe(\"parseCoupon\", () => {\n  it(\"parses a CODE:PERCENT coupon\", () => {\n    expect(parseCoupon(\"SAVE:20\")).toEqual({ code: \"SAVE\", percent: 20 });\n  });\n\n  it(\"returns null for malformed input\", () => {\n    expect(parseCoupon(\"not-a-coupon\")).toBeNull();\n  });\n});\n"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": { "prompt_tokens": 412, "completion_tokens": 96, "total_tokens": 508 }
+    },
+    {
+      "id": "chatcmpl-mock-generate-1",
+      "object": "chat.completion",
+      "model": "accounts/fireworks/models/llama-v3p1-8b-instruct",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "import { describe, expect, it } from \"vitest\";\nimport { applyDiscount } from \"../src/price.js\";\n\ndescribe(\"applyDiscount\", () => {\n  it(\"discounts and rounds to cents\", () => {\n    expect(applyDiscount(19.99, 10)).toBe(17.99);\n  });\n\n  it(\"rejects out-of-range percentages\", () => {\n    expect(() => applyDiscount(10, 150)).toThrow(RangeError);\n  });\n});\n"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": { "prompt_tokens": 388, "completion_tokens": 92, "total_tokens": 480 }
+    }
+  ]
+}

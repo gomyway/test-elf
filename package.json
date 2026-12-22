@@ -1,0 +1,36 @@
+{
+  "name": "test-elf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An OpenClaw skill that finds changed TypeScript functions a pull request left untested, drafts Vitest tests that catch a deliberately broken copy, and posts them only after you approve.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "test-elf": "bin/test-elf"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "lint": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2"
+  }
+}
