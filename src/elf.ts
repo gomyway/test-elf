@@ -277,6 +277,36 @@ export function publishedPath(testFile: string): string {
   return `test/${name}`;
 }
 
+/**
+ * Environment for the engine. TEST_ELF_SANDBOX picks how pull request code is
+ * isolated:
+ *   - `bwrap` (default): the engine runs every test inside bubblewrap and
+ *     stops when bubblewrap does not work. There is no silent fallback.
+ *   - `openshell`: the whole scan already runs in a dedicated, per-run
+ *     OpenShell sandbox (marked by TEST_ELF_OPENSHELL_RUN_SANDBOX=1) that holds
+ *     no GitHub credential and no gateway state; bubblewrap cannot nest there,
+ *     so the engine runs tests without it. Refused when the marker is missing
+ *     or a GitHub credential setting is visible.
+ */
+export function engineEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const mode = env["TEST_ELF_SANDBOX"] ?? "bwrap";
+  const clean: NodeJS.ProcessEnv = { ...env };
+  delete clean["TESTGAP_ALLOW_UNSANDBOXED_TESTS"];
+  if (mode === "bwrap") {
+    return clean;
+  }
+  if (mode === "openshell") {
+    if (env["TEST_ELF_OPENSHELL_RUN_SANDBOX"] !== "1") {
+      throw new ElfError("TEST_ELF_SANDBOX=openshell needs a per-run OpenShell sandbox (TEST_ELF_OPENSHELL_RUN_SANDBOX=1)");
+    }
+    if (env["TEST_ELF_GITHUB_KEY_FILE"] || env["TEST_ELF_GITHUB_TOKEN_FILE"]) {
+      throw new ElfError("TEST_ELF_SANDBOX=openshell refuses to run pull request code where a GitHub credential is configured");
+    }
+    return { ...clean, TESTGAP_ALLOW_UNSANDBOXED_TESTS: "1" };
+  }
+  throw new ElfError(`unknown TEST_ELF_SANDBOX value: ${mode} (use bwrap or openshell)`);
+}
+
 function runIdFor(pull: number, head: string): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   return `${stamp}-pr${pull}-${head.slice(0, 7)}`;
@@ -291,11 +321,12 @@ async function scanCommand(repo: string, pull: number): Promise<void> {
   const runDir = join(workspace(), "runs", runId);
   mkdirSync(runDir, { recursive: true });
   const cli = join(dirname(fileURLToPath(import.meta.url)), "cli.js");
+  const engineEnv = engineEnvironment();
   const reportPath = join(runDir, "report.json");
   const engine = spawnSync(
     process.execPath,
     [cli, "run", "--root", dir, "--base", refs.base, "--head", refs.head, "--format", "json", "--out", reportPath],
-    { encoding: "utf8", env: process.env, maxBuffer: 64 * 1024 * 1024 },
+    { encoding: "utf8", env: engineEnv, maxBuffer: 64 * 1024 * 1024 },
   );
   writeFileSync(join(runDir, "engine.log"), `${engine.stdout ?? ""}\n${engine.stderr ?? ""}`);
   if (!existsSync(reportPath)) {
