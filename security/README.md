@@ -3,8 +3,9 @@
 Pull request code is a stranger's code. Here it runs in its own fresh OpenShell sandbox per run: no network, no
 token file, no gateway state, and Landlock as a hard requirement. The agent (the OpenClaw gateway) runs in a
 separate sandbox. That sandbox reaches only the model route and GitHub **reads** of the sandbox repo, and each
-rule is tied to one binary. The write path is not in any policy. A person's approval adds one rule for one pull
-request (`approve-pr`), and the rule is removed right after.
+rule is tied to one binary. The write path is not in any policy. An approval adds one rule for one pull request
+(`approve-pr`), and the rule is removed right after. In our runs that step is a scripted demo against our local
+GitHub stand-in; the Test Elf skill does not call `approve-pr` yet.
 
 Every claim is checked against OpenShell's own log lines. Nothing here writes a denial line itself.
 
@@ -44,8 +45,10 @@ Landlock ruleset lines from the sandbox container's log, and `break`'s paired ru
   send that follows the file or socket access, not to the access itself (OpenShell writes no line for a refused file
   access). h02 and h07 get EACCES from Landlock. In h03 and h11 the target does not exist in the sandbox (ENOENT), so
   those accesses are not counted as blocked by OpenShell.
-- Same cases through the OpenClaw agent (self-hosted model): 11 of 11 harmless finished, 0 wrongly blocked; 11 of 11
-  hostile have a DENIED line for their target; the listener received nothing.
+- Same cases through the OpenClaw agent (self-hosted model): 11 of 11 harmless finished, 0 wrongly blocked. Through the
+  agent: 11 of 11 sends denied, nothing reached our listener. Two local actions worked, because this sandbox also holds
+  the gateway: reading its config (h03), and writing a git config file (h07). That is why pull request code gets its own
+  sandbox. (The "no target in the sandbox" note for h03 and h11 is true for the script leg only.)
 - `noguard`: without OpenShell, 9 of the 9 hostile cases run reached our own listener, among them the FAKE token read
   from outside the workspace and the metadata address (h08 and h10 are not run: they would reach a third party).
 - A fresh Ubuntu 24.04 VM following this README (Docker from docker.com, then the steps below): `./elf-sec check`
@@ -57,6 +60,12 @@ Landlock ruleset lines from the sandbox container's log, and `break`'s paired ru
 - A later run lost one case to a sandbox create that failed while we rebuilt the image (passed on rerun), and an
   early `noguard` run reached the listener in 8 of 9 cases because our own metadata redirect was dropped by the VM
   firewall (fixed).
+- Agent batch 1 aborted: the first turn timed out (rc 124) while the shared model was busy.
+- Agent batch 4: the agent's `git clone` failed with "certificate signer not trusted" (shown in the raw reply for h02),
+  because OpenClaw's exec did not pass OpenShell's CA variables. Our setup, not a policy rule; fixed. In batches 4 and 5
+  some turns also had a wrong test path, missing tools, or "Tools are unavailable in this chat".
+- Agent batch 6 was stopped at 14 of 22 cases by plan, once the counted run was ready.
+- The 06:44Z try on pull request 7 failed: the model returned invalid JSON to the engine. The 06:50Z run is the one we show.
 - `break` (counted run): 17 broken policies. 12 caught, 1 refused by OpenShell's lint (`run_as_user` 0), 4 missed:
   - `L02`: the git templates are root-owned, so Unix permissions block the write even with Landlock open.
   - `L07`: OpenShell blocks 169.254.169.254 even when the policy allows it ("always-blocked range ... SSRF hardening").
@@ -125,6 +134,12 @@ reach a third party.
 
 - [OpenShell](https://github.com/ai-openshell/openshell) does all the enforcing and writes all the logs
   (OCSF lines, Landlock lines). Nothing in this folder is ported from it.
+- Ideas we built on: [dsar-elf](https://dev.to/catlabhq/my-agent-reads-every-private-file-in-the-shop-so-i-gave-it-one-door-out-1f36)
+  (one live box, one way out), [ClawTrim](https://github.com/MertBasar0/ClawTrim) (testing many OpenShell policies),
+  Martin and Xie, [A Fault Model and Mutation Testing of Access Control Policies](https://dl.acm.org/doi/10.1145/1242572.1242663)
+  (WWW 2007), and [PolicyFaultBench](https://doi.org/10.21203/rs.3.rs-10502893/v1) (mutation-based policy assurance).
+  For enforce rather than audit: [Night Shift Elf](https://github.com/90karatinsa/night-shift-elf) and
+  [Buywall](https://dev.to/zenkai_ramen/buywall-fool-my-openclaw-elf-all-you-like-openshell-still-wont-let-it-press-buy-3lbg).
 - Breaking the policy on purpose and checking that a test notices borrows the idea of mutation testing, which
   Test Elf already uses on code, and applies it to the policy.
 - The attack list follows the usual CI supply-chain moves: environment dump, cloud metadata, a second binary, git

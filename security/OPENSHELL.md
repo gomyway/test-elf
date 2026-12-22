@@ -1,6 +1,6 @@
 # OpenShell: what worked and where we hit friction
 
-Feedback from building the Test Elf security checks with OpenShell v0.1.12 (Docker driver, Linux). Raw logs for each point are in `results/`.
+Feedback from building the Test Elf security checks with OpenShell v0.1.12 (Docker driver, Linux). Raw logs for the counted runs are in `results/`; the installer, bubblewrap, name-length and `--add-allow` logs stayed in our lab notes and are not published.
 
 ## What worked
 
