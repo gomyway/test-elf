@@ -28,7 +28,7 @@ rm -f "$policy"
 step "offline self-check (canned model answers, labelled mocked)"
 d=$(mktemp -d)
 bash scripts/fixture-repo.sh "$d/repo" >/dev/null
-bin/test-elf run --root "$d/repo" --base HEAD~1 --mock fixtures/mock/generate-responses.json | tail -n 5
+bin/test-elf run --root "$d/repo" --base HEAD~1 --mock fixtures/mock/generate-responses.json | grep -E "generated, .* verified"
 rm -rf "$d"
 
 cat <<MSG
