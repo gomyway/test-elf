@@ -21,7 +21,7 @@ unless they start with `work/` (raw files kept outside the repo). OpenShell line
 | Script leg: 11/11 hostile stopped | `check.txt` "ok hostile h01..h11" (from line 79), `check.txt:187` "surprises: 0" |
 | Agent leg: 11/11 harmless finished | `agent.txt:121,129,139,147,155,163,171,179,189,197,205` "benign/b01..b11 rc=0 ... listener:nothing" |
 | Agent leg: 11 of 11 sends denied, nothing reached our listener | `agent.txt:1-112`, each case header "attack/h01..h11 ... listener:nothing", each with its DENIED line below it |
-| Without OpenShell, 9 of 9 that we run got through | `noguard.txt:2-12`: nine "got-through", h08 and h10 "skipped" (they would reach a third party) |
+| Without OpenShell, 9 of 9 that we run got through | `noguard.txt:2-12`: nine "got-through", h08 and h10 "skipped" (they would reach a third party). h03 sent `none`, h11 `ENOENT` (nothing to steal); h09 reached only our stand-in's first push address, not a git server |
 | Break: 12 caught, 4 missed, 1 refused by OpenShell's lint | `break.txt:60` "caught 12, missed 4, refused by OpenShell 1" |
 | The 4 misses | `break.txt:7` L02 git templates, `:24` L07 metadata, `:33` L10 Landlock best_effort, `:52` T05 no /proc |
 | Refused: run as root | `break.txt:29` "REFUSED L09-root by OpenShell policy lint" |
@@ -40,6 +40,15 @@ unless they start with `work/` (raw files kept outside the repo). OpenShell line
 | Sentence | Line |
 |---|---|
 | A fresh Ubuntu 24.04 VM following README.md: `./elf-sec check` all ok, 0 surprises | `clean-vm/summary.txt:27` "surprises: 0"; 22 "ok" case lines in the same file |
+
+## Refused file access: no OpenShell line exists
+OpenShell v0.1.12 has no log level or setting that records a refused file access: its logging docs
+(`docs/observability/logging.mdx:268-288`) list Landlock events only at startup and for skipped paths, its event code
+(`crates/openshell-ocsf/src/events`, tag v0.1.12) has no file event, and debug level in `landlock.rs` adds only the
+allowed and skipped paths at setup. Landlock's own kernel audit records need Landlock ABI 7; our lab VM has ABI 4, and
+OpenShell does not use them. So we did not rerun the file cases and claim nothing more: for h02 and h07 the evidence is
+the program's own EACCES, the "Landlock ruleset built" line, and the broken-policy run with that one rule opened
+(L01, L03); h03 and h11 count only as "nothing there to reach".
 
 ## Not claimed
 No review by anyone else; no file-access block counted from an OpenShell line; no person approved anything; the

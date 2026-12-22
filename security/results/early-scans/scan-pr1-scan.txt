@@ -1,0 +1,6 @@
+skipped src/split.ts#splitEvenly (tested)
+nothing to add
+dependencies could not be installed
+0 generated, 0 pass on head, 0 verified, 0 dropped
+{"time":"2026-12-22T03:54:56.617Z","model":null,"tokens":0,"promptTokens":0,"completionTokens":0,"reasoningTokens":0,"functionsMapped":1,"testsGenerated":0,"passingOnHead":0,"mutationScore":null,"droppedTests":0,"truncated":0,"budget_skips":0,"baseline_failures":[],"skipped":[{"id":"src/split.ts#splitEvenly","skip_reason":"tested"}],"failure":"dependencies could not be installed","tests":[],"repairAttempts":0,"repairPasses":0,"repaired":0,"runner_config_error":null,"retry_count":0,"length_stops":0,"empty_answers":0,"attempts":[]}
+scan rc=1
