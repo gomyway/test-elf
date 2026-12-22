@@ -7,7 +7,7 @@ Passes only:
   GET  /v1/models[/<id>]     -> Anthropic (OpenClaw reads thinking rules there)
   POST /v1/chat/completions  -> OpenAI-compatible upstream (e.g. Ollama),
                                 model must equal OPENAI_MODEL
-Everything else gets 403. One upstream request runs at a time. The real key
+Everything else gets 403. One request runs at a time per upstream. The real key
 is read from KEY_FILE and added here; any key the client sends is dropped.
 Nothing secret is logged.
 """
@@ -20,7 +20,8 @@ KEY_FILE = os.environ.get("KEY_FILE", "/etc/test-elf-proxy/anthropic.key")
 OPENAI_UPSTREAM = os.environ.get("OPENAI_UPSTREAM", "")  # e.g. http://host:11434
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "")
 LOG = os.environ.get("PROXY_LOG", "/var/log/test-elf-proxy/requests.log")
-ONE_AT_A_TIME = threading.Lock()
+# One request at a time per upstream, so a slow self-hosted call never blocks the other route.
+ONE_AT_A_TIME = {"anthropic": threading.Lock(), "openai": threading.Lock()}
 
 
 def log(entry):
@@ -82,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         headers["content-type"] = "application/json"
         headers["accept"] = self.headers.get("accept", "application/json")
         started = time.time()
-        with ONE_AT_A_TIME:
+        with ONE_AT_A_TIME[kind]:
             conn = (http.client.HTTPSConnection if tls else http.client.HTTPConnection)(host, port, timeout=900)
             conn.request(self.command, prefix + self.path, body=raw, headers=headers)
             upstream = conn.getresponse()
