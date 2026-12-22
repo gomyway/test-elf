@@ -1,0 +1,7 @@
+2026-12-22T05:21:22.664+00:00 [gateway] ready
+Step 1 done: PR 5 adds `toCents` in `src/convert.ts` (10 lines). Now running the test-elf draft-and-verify script; it takes 5–15 minutes, so I'll wait for it to finish before replying.
+== engine summary (raw, /tmp/work/engine.txt):
+MUTANT KILLED src/convert.ts#toCents#m1 (return undefined instead of the expression)
+MUTANT KILLED src/convert.ts#toCents#m2 (change 10 to 11)
+1 generated, 4 pass on head, 1 verified, 0 dropped
+turn rc=0
