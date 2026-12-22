@@ -1,5 +1,7 @@
 # Agent (OpenClaw gateway) sandbox: deny by default, enforce everywhere, Landlock hard requirement.
-# Reaches only the model route and GitHub READS of the sandbox repo, each tied to its binary.
+# Reaches only the model route and GitHub READS of the sandbox repo, each tied to its binary. Note: a binary rule
+# also admits that binary's child processes (measured), so node rules cover every command the agent runs; the
+# method+path rules are the real limit.
 # The write path is NOT here: approve-pr adds one rule for one pull request and removes it right after.
 version: 1
 filesystem_policy:

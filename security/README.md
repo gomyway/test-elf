@@ -60,6 +60,12 @@ Landlock ruleset lines from the sandbox container's log, and `break`'s paired ru
 - h08 (DNS exfiltration): the query to 8.8.8.8 has no OCSF line, but the sandbox container log has
   `sandbox network notification denied (tid=81, syscall=42)`; `elf-sec` prints those lines as `container:`.
 
+- **A binary tie also admits child processes.** Under `L04` (exfil.test allowed for node only), `curl` started by the
+  node test runner got through: `ALLOWED /usr/bin/curl(87) -> exfil.test:9999 [policy:broken]`. In the agent sandbox
+  every command the agent runs descends from node, so a node-only rule there binds the whole gateway process tree.
+  The method+path (L7) rules are what really limit the agent. The runner policy has no network rule, so it does not
+  depend on binary ties.
+
 ## Setup on a plain Linux machine
 
 Needs: a kernel with Landlock (`cat /sys/kernel/security/lsm` lists `landlock`, ABI >= 3), Docker >= 28,
