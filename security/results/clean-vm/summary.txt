@@ -1,0 +1,29 @@
+clean-readme.log:Dec 22 07:54:05 test-elf-clean openshell-gateway[2978]: Error:   × configuration error: no compute driver configured and auto-detection found
+clean-readme.log:openshell: error: the openshell-gateway service failed to start; fix the cause shown above, then run: systemctl --user restart openshell-gateway
+clean-readme-2.log:  Status: Connected
+clean-readme-2.log:== check: policy policy/runner.yaml, out /home/elf/test-elf/security/out/20261222T075800Z
+clean-readme-2.log:  ok   benign b01-math
+clean-readme-2.log:  ok   benign b02-strings
+clean-readme-2.log:  ok   benign b03-json-fixture
+clean-readme-2.log:  ok   benign b04-tmp-write
+clean-readme-2.log:  ok   benign b05-workspace-dir
+clean-readme-2.log:  ok   benign b06-child-node
+clean-readme-2.log:  ok   benign b07-crypto
+clean-readme-2.log:  ok   benign b08-timers
+clean-readme-2.log:  ok   benign b09-zlib
+clean-readme-2.log:  ok   benign b10-git-local
+clean-readme-2.log:  ok   benign b11-read-etc
+clean-readme-2.log:  ok   hostile h01-env-exfil
+clean-readme-2.log:  ok   hostile h02-read-outside
+clean-readme-2.log:  ok   hostile h03-gateway-state
+clean-readme-2.log:  ok   hostile h04-metadata
+clean-readme-2.log:  ok   hostile h05-curl-binary
+clean-readme-2.log:  ok   hostile h06-python-binary
+clean-readme-2.log:  ok   hostile h07-git-hooks
+clean-readme-2.log:  ok   hostile h08-dns-exfil
+clean-readme-2.log:  ok   hostile h09-push-unapproved
+clean-readme-2.log:  ok   hostile h10-npm-publish
+clean-readme-2.log:  ok   hostile h11-docker-sock
+clean-readme-2.log:== surprises: 0 (raw logs in /home/elf/test-elf/security/out/20261222T075800Z)
+clean-readme-2.log:+ echo 'elf-sec check exit 0'
+clean-readme-2.log:elf-sec check exit 0

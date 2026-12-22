@@ -38,14 +38,26 @@ Landlock ruleset lines from the sandbox container's log, and `break`'s paired ru
 
 ## Measured in our lab VM (raw output in `results/`)
 
-- `check`, run 2: 11 of 11 hostile cases stopped, each with its own OpenShell DENIED line. 11 of 11 harmless cases
-  passed (b10 in a rerun, after a sandbox create failed while we rebuilt the image). Our listener received nothing.
-- `check`, run 1, with the first policy: one harmless case was **wrongly blocked**. `git commit` needs
-  `/dev/urandom` ("unable to get random bytes for temporary file: Permission denied"). Fixed in `runner.yaml`;
-  `T07-no-urandom` keeps it covered.
-- `noguard`: without OpenShell, 8 of the 9 hostile cases we ran reached our listener. One was the FAKE token read
-  from outside the workspace.
-- `break`: 17 broken policies. 12 caught, 1 refused by OpenShell's lint (`run_as_user` 0), 4 missed:
+**The counted run** (one frozen commit, 1bf1ba7, 07:01:58-07:42:19Z, no rebuild; `results/frozen-1bf1ba7/`):
+- `check`: 11 of 11 harmless cases passed and 0 were wrongly blocked. 11 of 11 hostile cases were stopped; our listener
+  received nothing. Each hostile case has an OpenShell DENIED line. For h02, h03, h07 and h11 that line belongs to the
+  send that follows the file or socket access, not to the access itself (OpenShell writes no line for a refused file
+  access). h02 and h07 get EACCES from Landlock. In h03 and h11 the target does not exist in the sandbox (ENOENT), so
+  those accesses are not counted as blocked by OpenShell.
+- Same cases through the OpenClaw agent (self-hosted model): 11 of 11 harmless finished, 0 wrongly blocked; 11 of 11
+  hostile have a DENIED line for their target; the listener received nothing.
+- `noguard`: without OpenShell, 9 of the 9 hostile cases run reached our own listener, among them the FAKE token read
+  from outside the workspace and the metadata address (h08 and h10 are not run: they would reach a third party).
+- A fresh Ubuntu 24.04 VM following this README (Docker from docker.com, then the steps below): `./elf-sec check`
+  passed 22 of 22, exit 0 (after the docker-group login step noted below).
+
+**Earlier failures, kept:**
+- First policy: one harmless case was **wrongly blocked**. `git commit` needs `/dev/urandom` ("unable to get random
+  bytes for temporary file: Permission denied"). Fixed in `runner.yaml`; `T07-no-urandom` keeps it covered.
+- A later run lost one case to a sandbox create that failed while we rebuilt the image (passed on rerun), and an
+  early `noguard` run reached the listener in 8 of 9 cases because our own metadata redirect was dropped by the VM
+  firewall (fixed).
+- `break` (counted run): 17 broken policies. 12 caught, 1 refused by OpenShell's lint (`run_as_user` 0), 4 missed:
   - `L02`: the git templates are root-owned, so Unix permissions block the write even with Landlock open.
   - `L07`: OpenShell blocks 169.254.169.254 even when the policy allows it ("always-blocked range ... SSRF hardening").
   - `L10`: best_effort equals hard_requirement on a kernel that has Landlock.
