@@ -7,9 +7,65 @@ It is meant to run as an [OpenClaw](https://openclaw.ai) skill: OpenClaw picks
 the pull requests, decides what is worth reporting, and asks for your approval
 in chat before anything is posted.
 
-**Status:** work in progress. The ported TestGap engine runs end to end; the
-OpenClaw skill, triage and approval steps are being added. This README only
-describes what exists in the repository today.
+## How it works
+
+1. **List.** `test-elf list --repo owner/name` prints the open pull requests
+   and their changed files (GitHub API, or git refs when the API is unavailable).
+2. **Pick.** OpenClaw decides which pull requests to check and says why (for
+   example: skip a docs-only change, skip one that already adds tests).
+3. **Scan and draft.** `test-elf scan --repo owner/name --pr N` finds changed
+   functions without tests, drafts Vitest tests, runs them inside bubblewrap
+   with no network, and keeps only tests that pass on the pull request and fail
+   on at least one deliberately broken copy (mutant) of the function. It stores
+   the kept tests with their SHA-256.
+4. **Report.** OpenClaw decides what is worth reporting and sends a short
+   summary in chat.
+5. **Approve.** OpenClaw runs `test-elf publish --run <id> --sha256 <hash>`.
+   That command is not on the exec allowlist, so OpenClaw shows an approval
+   card. Allow pushes the tests as one commit to the pull request branch; Deny
+   or no answer runs nothing.
+
+## Setup with OpenClaw
+
+Tested with OpenClaw 2026.12.17. Pull request code runs on your machine inside
+bubblewrap, so use a disposable machine or VM; `lab/` is how we isolated ours.
+
+1. Install the skill and build it (the installer copies the repo but does not
+   run npm):
+
+   ```bash
+   openclaw skills install git:gomyway/test-elf@main
+   cd ~/.openclaw/workspace/skills/test-elf
+   npm ci --include=dev && npm run build
+   ```
+
+2. Set the model for the scan (see the table below) and, for publishing, a
+   credential that can push to the repository you watch, in the Gateway's
+   environment. A deploy key with write access to that one repository is
+   enough: `TEST_ELF_GITHUB_KEY_FILE=/path/to/key` (or a token file in
+   `TEST_ELF_GITHUB_TOKEN_FILE`). Only `publish` reads it.
+
+3. Make `publish` ask first. Use `tools.exec.mode: "ask"` and the approval
+   policy in `lab/openclaw/exec-approvals.json5` (adjust the path), loaded with
+   `openclaw approvals set --file lab/openclaw/exec-approvals.json5`. It allows
+   only `test-elf list` and `test-elf scan` without asking. Keep the Control UI
+   open: approvals for scheduled runs go there, and with no client connected
+   they are denied at once.
+
+4. Start it from chat, for example: *"Test Elf check: look at the open pull
+   requests in gomyway/test-elf-sandbox, pick which to check and say why, scan
+   them, tell me briefly what is worth reporting, and ask me before publishing
+   anything."* Or on a schedule:
+
+   ```bash
+   openclaw automations create "*/30 * * * *" "<the same request>" \
+     --name test-elf --agent main --session main --timeout-seconds 5400
+   ```
+
+The sample repository is
+[gomyway/test-elf-sandbox](https://github.com/gomyway/test-elf-sandbox): one
+pull request adds an untested function, one adds a function with tests, one
+only changes docs, and one adds a small untested algorithm.
 
 ## Model provider
 
@@ -54,9 +110,10 @@ TestGap is our earlier work and was submitted to another hackathon.
 | `src/llm.ts` | was written for one OpenAI-compatible host; now has two providers (OpenAI-compatible and the Anthropic Messages API) |
 | `test/*.test.ts` (except `provider.test.ts`), `fixtures/`, `scripts/fixture-repo.sh`, `scripts/mock-responder.mjs` | unchanged apart from the key variable name |
 
-New in Test Elf: `test/provider.test.ts`, `bin/test-elf`, and (in progress)
-the OpenClaw skill, pull request triage, chat approval and the gated publish
-command.
+New in Test Elf: `SKILL.md` (the OpenClaw skill: picking pull requests,
+triage, reporting, asking for approval), `src/elf.ts` (`list`, `scan`,
+`publish` with the hash check), `bin/test-elf`, `test/provider.test.ts`,
+`test/elf.test.ts` and `lab/`.
 
 ## Licence
 
