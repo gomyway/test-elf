@@ -17,7 +17,7 @@ tar czf "$OUT/prep.tgz" -C "$P" elf repo .npm-cache && openshell sandbox upload 
 openshell sandbox exec -n "$sb" --no-tty -- sh -c 'tar xzf /tmp/prep.tgz -C /work && rm /tmp/prep.tgz && ls /work' >> "$OUT/create.txt" 2>&1
 timeout 3600 openshell sandbox exec -n "$sb" --no-tty --timeout 3500 --workdir /work/repo \
   --env TEST_ELF_SANDBOX=openshell --env TEST_ELF_OPENSHELL_RUN_SANDBOX=1 --env TESTGAP_ALLOW_UNSANDBOXED_TESTS=1 \
-  --env TEST_ELF_MODEL_PROVIDER=openai --env "TEST_ELF_MODEL_BASE_URL=${TEST_ELF_MODEL_BASE_URL:-http://host.openshell.internal:8011/v1}" \
+  --env "TESTGAP_FUNCTION_BUDGET_MS=${TESTGAP_FUNCTION_BUDGET_MS:-900000}" --env TEST_ELF_MODEL_PROVIDER=openai --env "TEST_ELF_MODEL_BASE_URL=${TEST_ELF_MODEL_BASE_URL:-http://host.openshell.internal:8011/v1}" \
   --env "TEST_ELF_MODEL_NAME=${TEST_ELF_MODEL_NAME:?set TEST_ELF_MODEL_NAME}" --env "TEST_ELF_MODEL_API_KEY=${TEST_ELF_MODEL_API_KEY:-placeholder}" \
   -- sh -c 'ls -ld /work/repo/.git >/dev/null && /work/elf/bin/test-elf run --root /work/repo --base origin/main --head HEAD 2>&1' > "$OUT/scan.txt" 2>&1; echo "scan rc=$?" | tee -a "$OUT/scan.txt"
 sleep 2; openshell logs "$sb" --source sandbox -n 50000 > "$OUT/openshell.log" 2>&1

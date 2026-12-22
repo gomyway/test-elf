@@ -1,0 +1,6 @@
+openshell.log:[1797914507.364] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/local/bin/node(81) -> host.openshell.internal:8011 [policy:model_route engine:opa]
+openshell.log:[1797914507.370] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:8011/v1/chat/completions [policy:model_route engine:l7] [http_event_kind:decision request_sequence:1]
+container.log:2026-12-22T04:41:37.278Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]
+container.log:2026-12-22T04:41:43.000Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]
+container.log:2026-12-22T04:41:43.671Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]
+container.log:2026-12-22T04:41:45.220Z OCSF CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:15 skipped:0]

@@ -1,0 +1,10 @@
+wrote .testgap/toCents.testgap.test.ts (toCents, attempt 1)
+PASSED .testgap/toCents.testgap.test.ts > toCents converts dollar amounts to integer values (dollars * 10) (1ms)
+PASSED .testgap/toCents.testgap.test.ts > toCents handles negative amounts (0ms)
+PASSED .testgap/toCents.testgap.test.ts > toCents rounds to the nearest integer (0ms)
+PASSED .testgap/toCents.testgap.test.ts > toCents rejects non-finite numbers (1ms)
+MUTANT KILLED src/convert.ts#toCents#m1 (return undefined instead of the expression)
+MUTANT KILLED src/convert.ts#toCents#m2 (change 10 to 11)
+1 generated, 4 pass on head, 1 verified, 0 dropped
+{"time":"2026-12-22T04:47:23.461Z","model":"qwen3.8:27b-UD-Q4_K_XL-64k","tokens":1583,"promptTokens":701,"completionTokens":882,"reasoningTokens":0,"functionsMapped":1,"testsGenerated":1,"passingOnHead":4,"mutationScore":1,"droppedTests":0,"truncated":0,"budget_skips":0,"baseline_failures":[],"skipped":[],"tests":[{"id":"src/convert.ts#toCents","repair_attempts":0,"repair_passes":0,"repaired":false,"runner_config_error":null}],"repairAttempts":0,"repairPasses":0,"repaired":0,"runner_config_error":null,"retry_count":0,"length_stops":0,"empty_answers":0,"attempts":[{"model":"qwen3.8:27b-UD-Q4_K_XL-64k","finish_reason":"stop","empty":false,"tokens":1583}]}
+scan rc=0
