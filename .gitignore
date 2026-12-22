@@ -2,3 +2,4 @@ node_modules/
 dist/
 .test-elf/
 *.log
+__pycache__/
