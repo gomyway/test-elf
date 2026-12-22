@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Boots an Ubuntu 24.04 cloud image under KVM. State lives in /vm (a host
 # folder): base image, copy-on-write disk and cloud-init seed. SSH to the guest
-# is forwarded to container port 2222; the guest reaches the outside only
+# and the OpenClaw Control UI are forwarded to 127.0.0.1 only (run the
+# container with --network host so that means the host's loopback); the guest reaches the outside only
 # through QEMU user networking.
 set -euo pipefail
 cd /vm
@@ -11,5 +12,6 @@ IMG_URL="${IMG_URL:-https://cloud-images.ubuntu.com/releases/24.04/release/ubunt
 [ -f seed.iso ] || cloud-localds seed.iso user-data meta-data
 exec qemu-system-x86_64 -enable-kvm -cpu host -smp "${CPUS:-4}" -m "${MEMORY:-12G}" \
   -drive file=disk.qcow2,if=virtio -drive file=seed.iso,if=virtio,format=raw \
-  -netdev user,id=n0,hostfwd=tcp::2222-:22,hostfwd=tcp::18789-:18789 -device virtio-net-pci,netdev=n0 \
+  -netdev "user,id=n0,hostfwd=tcp:${FWD_ADDR:-127.0.0.1}:${SSH_PORT:-2242}-:22,hostfwd=tcp:${FWD_ADDR:-127.0.0.1}:${UI_PORT:-18790}-:18789" \
+  -device virtio-net-pci,netdev=n0 \
   -nographic -serial mon:stdio
