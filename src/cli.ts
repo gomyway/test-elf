@@ -288,7 +288,7 @@ async function makeChat(options: Options): Promise<{
   const fetchImpl = makeMockFetch(loadMockResponses(options.mock));
   return {
     chat: async (opts: ChatOptions) =>
-      chatComplete({ ...opts, fetchImpl, apiKey: "mocked-no-network" }),
+      chatComplete({ ...opts, fetchImpl, apiKey: "mocked-no-network", provider: "openai" }),
     mocked: true,
   };
 }
