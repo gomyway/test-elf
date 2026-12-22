@@ -9,7 +9,13 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 
 const stamp = () => new Date().toISOString();
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+// RECORD_DIR set: record the tab as video (for the demo); /app/inbox/stop.txt ends it.
+const viewport = { width: 1280, height: 860 };
+const context = await browser.newContext({
+  viewport,
+  ...(process.env.RECORD_DIR ? { recordVideo: { dir: process.env.RECORD_DIR, size: viewport } } : {}),
+});
+const page = await context.newPage();
 for (let attempt = 0; ; attempt += 1) {
   try {
     await page.goto(process.env.UI_URL ?? "http://127.0.0.1:18789/");
@@ -52,6 +58,13 @@ for (let i = 0; ; i += 1) {
     }
   } catch (error) {
     console.log(stamp(), "action failed:", String(error).slice(0, 300));
+  }
+  if (existsSync("/app/inbox/stop.txt")) {
+    rmSync("/app/inbox/stop.txt");
+    console.log(stamp(), "stopping; video saved under", process.env.RECORD_DIR ?? "(not recording)");
+    await context.close();
+    await browser.close();
+    process.exit(0);
   }
   await shot("ui.png");
   if (i % 60 === 0) console.log(stamp(), "alive", page.url().split("#")[0]);
