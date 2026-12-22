@@ -101,19 +101,26 @@ mocked; drop it and set the variables above to use a real model.
 
 Copied from [gomyway/testgap](https://github.com/gomyway/testgap) (MIT),
 branch `public-main`, commit `c2cd6163a091b7a2272388d2e96be8a6f881d8b3`.
-TestGap is our earlier work and was submitted to another hackathon.
+TestGap is our earlier work: it was first committed on 2026-12-15 (UTC),
+before the Entry Period began, and was submitted to another hackathon.
 
 | File | Change in Test Elf |
 |---|---|
-| `src/diff.ts`, `src/functions.ts`, `src/untested.ts`, `src/generate.ts`, `src/mutate.ts`, `src/runner.ts`, `src/sandbox.ts`, `src/report.ts`, `src/runlog.ts` | unchanged |
-| `src/cli.ts`, `src/config.ts`, `src/deps.ts`, `src/git.ts`, `src/index.ts`, `src/pricing.ts` | copied because the files above import them; `config.ts` gained the provider setting, `pricing.ts` Claude prices, `cli.ts` new help text |
-| `src/llm.ts` | was written for one OpenAI-compatible host; now has two providers (OpenAI-compatible and the Anthropic Messages API) |
-| `test/*.test.ts` (except `provider.test.ts`), `fixtures/`, `scripts/fixture-repo.sh`, `scripts/mock-responder.mjs` | unchanged apart from the key variable name |
+| `src/deps.ts`, `src/diff.ts`, `src/functions.ts`, `src/generate.ts`, `src/git.ts`, `src/index.ts`, `src/mutate.ts`, `src/report.ts`, `src/runlog.ts`, `src/sandbox.ts`, `src/untested.ts` | unchanged |
+| `src/llm.ts` | was written for one OpenAI-compatible host; now has two providers (OpenAI-compatible and the Anthropic Messages API) and new variable names |
+| `src/config.ts` | provider setting and model name |
+| `src/pricing.ts` | three Claude prices |
+| `src/cli.ts` | help text, variable names, and handling for drafted tests that run out of memory |
+| `src/runner.ts` | a drafted test that runs out of memory (or loops forever) is dropped instead of failing the run; such a mutant is recorded as an error, not a catch |
+| most `test/*.test.ts`, the report snapshot, `fixtures/`, `scripts/fixture-repo.sh`, `scripts/mock-responder.mjs`, `tsconfig.json`, `vitest.config.ts`, `LICENSE` | unchanged |
+| `test/cli.test.ts`, `test/llm.test.ts` | only the key variable name |
+| `package.json`, `package-lock.json`, `tsup.config.ts`, `.gitignore` | name, entry points, dependencies, ignores |
 
 New in Test Elf: `SKILL.md` (the OpenClaw skill: picking pull requests,
 triage, reporting, asking for approval), `src/elf.ts` (`list`, `scan`,
-`publish` with the hash check), `bin/test-elf`, `test/provider.test.ts`,
-`test/elf.test.ts` and `lab/`.
+`publish` with the hash check), `bin/test-elf`, `NOTICE.md`,
+`test/provider.test.ts`, `test/elf.test.ts` and `lab/`. This README was
+rewritten.
 
 ## Licence
 
