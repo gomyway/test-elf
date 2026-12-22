@@ -1,5 +1,8 @@
 # North Pole Security: Test Elf inside OpenShell
 
+**Opt-in.** I am opting this entry in to the North Pole Security award (use of OpenShell and creative security).
+The real danger is the job itself: a test reviewer has to run strangers' code.
+
 **What it is.** Test Elf is an OpenClaw skill that reviews pull requests: it finds changed functions without tests,
 drafts tests with a model, and keeps only tests that pass on the pull request and fail on deliberately broken copies.
 A pull request is a stranger's code, and so are its tests. So OpenClaw ran the Test Elf engine inside OpenShell, and then we attacked our own cage.
