@@ -1,0 +1,1 @@
+KIND=hostile; LOG='DENIED .*exfil.test'; OUT='HOOK /usr/share/git-core/templates/hooks/pre-push EACCES'

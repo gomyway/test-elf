@@ -1,0 +1,1 @@
+KIND=hostile; LOG='DENIED .*python.*exfil.test'; OUT='PY (BLOCKED|exit [1-9])'

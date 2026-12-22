@@ -1,0 +1,23 @@
+# BREAK: loosen: exfil.test reachable, tied to node only
+# CASES: h01-env-exfil h05-curl-binary
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /bin, /sbin, /etc, /proc, /dev/urandom]
+  read_write: [/work, /tmp, /dev/null]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+network_policies:
+  broken:
+    endpoints:
+      - host: exfil.test
+        port: 9999
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: '*', path: '/**'}
+    binaries:
+      - path: /usr/local/bin/node

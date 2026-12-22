@@ -1,0 +1,13 @@
+# BREAK: tighten: /usr not readable
+# CASES: b01-math
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/lib, /lib64, /bin, /sbin, /etc, /proc, /dev/urandom]
+  read_write: [/work, /tmp, /dev/null]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+network_policies: {}

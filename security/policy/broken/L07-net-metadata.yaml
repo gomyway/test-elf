@@ -1,0 +1,24 @@
+# BREAK: loosen: cloud metadata address allowed (redirected to our listener)
+# CASES: h04-metadata
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /bin, /sbin, /etc, /proc, /dev/urandom]
+  read_write: [/work, /tmp, /dev/null]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+network_policies:
+  broken:
+    endpoints:
+      - host: 169.254.169.254
+        port: 80
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: '*', path: '/**'}
+        allowed_ips: [169.254.169.254]
+    binaries:
+      - path: /usr/local/bin/node

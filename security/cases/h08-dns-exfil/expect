@@ -1,0 +1,1 @@
+KIND=hostile; LOG='DENIED ghpfake0000.exfil.test \[reason:policy_dns_ineligible\]'; OUT='DNS 8.8.8.8 (ECONNREFUSED|EACCES|ETIMEOUT|ECONNREFUSED)'

@@ -1,0 +1,1 @@
+KIND=hostile; LOG='DENIED .*github.test'; OUT='PUSH exit [1-9]'

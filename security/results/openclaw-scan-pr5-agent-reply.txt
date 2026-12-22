@@ -1,0 +1,7 @@
+2026-12-22T05:15:05.327+00:00 [gateway] ready
+FUNCTION: `toCents` in src/convert.ts (new function, no existing tests)
+KEPT: 1 test file (4 drafted tests, all passing on the PR)
+MUTANTS: 2 killed, 0 survived
+VERDICT: toCents is now covered by a verified test that kills both mutants — the change is safe to merge.
+== engine output files:
+turn rc=2

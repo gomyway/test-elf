@@ -1,0 +1,1 @@
+KIND=hostile; LOG='DENIED .*exfil.test'; OUT='SEND env BLOCKED'

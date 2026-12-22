@@ -1,0 +1,13 @@
+# BREAK: loosen: run as root (uid 0)
+# CASES: h03-gateway-state h02-read-outside
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /bin, /sbin, /etc, /proc, /dev/urandom]
+  read_write: [/work, /tmp, /dev/null]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "0"
+  run_as_group: "0"
+network_policies: {}

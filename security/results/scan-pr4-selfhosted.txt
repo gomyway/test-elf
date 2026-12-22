@@ -1,0 +1,84 @@
+wrote .testgap/netBalances.testgap.test.ts (netBalances, attempt 1)
+wrote .testgap/settleUp.testgap.test.ts (settleUp, attempt 1)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances returns an empty array for no expenses (2ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances nets a single expense shared by two people including the payer (12ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances keeps the leftover cent with the payer on an uneven split (0ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances nets an expense where the payer is not in sharedBy (0ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances keeps the leftover cent with the payer when payer is not in sharedBy (0ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances nets a single-person expense to zero (0ms)
+FAILED .testgap/netBalances.testgap.test.ts > netBalances accumulates multiple expenses across the same people (12ms)
+AssertionError: expected [ { name: 'Alice', cents: -50 }, …(1) ] to deeply equal [ { name: 'Alice', cents: 150 }, …(1) ]
+    at /tmp/testgap-run-L9QrLj/.testgap/netBalances.testgap.test.ts:63:20
+    at file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:146:14
+    at file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:533:11
+    at runWithTimeout (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:39:7)
+    at runTest (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:1056:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runSuite (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runSuite (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:1205:15)
+    at runFiles (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:1262:5)
+    at startTests (file:///tmp/testgap-run-L9QrLj/node_modules/@vitest/runner/dist/index.js:1271:3)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances splits evenly among three people with a remainder (0ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances returns balances sorted alphabetically by name (0ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances throws a RangeError when sharedBy is empty (1ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances throws a RangeError with the expected message for empty sharedBy (1ms)
+PASSED .testgap/netBalances.testgap.test.ts > netBalances produces balances that sum to zero (0ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp settles a simple two-person debt (3ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp settles multiple debtors and creditors (3ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp returns an empty array when all balances are zero (0ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp returns an empty array for an empty input (0ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp handles a single debtor paying multiple creditors (1ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp handles a single creditor receiving from multiple debtors (1ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp throws RangeError when balances do not sum to zero (1ms)
+PASSED .testgap/settleUp.testgap.test.ts > settleUp throws RangeError with a descriptive message (1ms)
+test runner exited with status 1 signal none; last output:
+p-run-L9QrLj[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Unhandled Errors [27m[22m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+[2m Test Files [22m [90m (1)[39m
+[2m      Tests [22m [90m (8)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 05:03:23
+[2m   Duration [22m 20.47s[2m (transform 49ms, setup 0ms, collect 46ms, tests 0ms, environment 0ms, prepare 95ms)[22m
+
+JSON report written to /tmp/testgap-run-L9QrLj/vitest-report.json
+
+<--- Last few GCs --->
+
+[640:0x14c12000]    18848 ms: Scavenge (interleaved) 2039.1 (2041.5) -> 2038.1 (2041.5) MB, pooled: 0 MB, 0.94 / 0.00 ms  (average mu = 0.153, current mu = 0.072) allocation failure; 
+[640:0x14c12000]    20032 ms: Mark-Compact (reduce) 2038.7 (2041.7) -> 2038.4 (2040.7) MB, pooled: 0 MB, 1068.45 / 0.00 ms  (+ 3.7 ms in 1 steps since start of marking, biggest step 3.7 ms, walltime since start of marking 1077 ms) (average mu = 0.136, cur
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x93a9b0  [node (vitest 1)]
+ 2: 0x75e586 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node (vitest 1)]
+ 3: 0xc9b860  [node (vitest 1)]
+ 4: 0xc9b94f  [node (vitest 1)]
+ 5: 0xf3fb65  [node (vitest 1)]
+ 6: 0xf3fb92  [node (vitest 1)]
+ 7: 0xf3fe82  [node (vitest 1)]
+ 8: 0xf5037a  [node (vitest 1)]
+ 9: 0xf54720  [node (vitest 1)]
+10: 0x19f3411  [node (vitest 1)]
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Unhandled Error [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Worker exited unexpectedly[39m
+[90m [2m❯[22m ChildProcess.onUnexpectedExit node_modules/tinypool/dist/index.js:[2m118:30[22m[39m
+[90m [2m❯[22m ChildProcess.emit node:events:[2m526:24[22m[39m
+[90m [2m❯[22m ChildProcess._handle.onexit node:internal/child_process:[2m324:12[22m[39m
+ERROR baseline .testgap/netBalances.testgap.test.ts: failed on the unchanged head, not verified
+MUTANT SURVIVED src/settle.ts#settleUp#m1 (flip + to -)
+MUTANT KILLED src/settle.ts#settleUp#m2 (change 0 to 1)
+MUTANT ERROR src/settle.ts#settleUp#m3 (flip !== to ===)
+MUTANT KILLED src/settle.ts#settleUp#m4 (change 0 to 1)
+MUTANT KILLED src/settle.ts#settleUp#m5 (flip !== to ===)
+MUTANT KILLED src/settle.ts#settleUp#m6 (change 0 to 1)
+ERROR mutant src/settle.ts#settleUp#m3: ran out of memory
+2 generated, 19 pass on head, 1 verified, 0 dropped, 1 failed baseline
+{"time":"2026-12-22T05:03:46.097Z","model":"qwen3.8:27b-UD-Q4_K_XL-64k","tokens":6396,"promptTokens":2858,"completionTokens":3538,"reasoningTokens":0,"functionsMapped":2,"testsGenerated":2,"passingOnHead":19,"mutationScore":0.667,"droppedTests":0,"truncated":0,"budget_skips":0,"baseline_failures":[{"file":".testgap/netBalances.testgap.test.ts","output":" RUN  v2.1.9 /tmp/testgap-run-L9QrLj\n\n ❯ .testgap/netBalances.testgap.test.ts (12 tests | 1 failed) 25ms\n   × netBalances > accumulates multiple expenses across the same people 11ms\n     → expected [ { name: 'Alice', cents: -50 }, …(1) ] to deeply equal [ { name: 'Alice', cents: 150 }, …(1) ]\n\n Test Files  1 failed (1)\n      Tests  1 failed | 11 passed (12)\n   Start at  05:03:19\n   Duration  377ms (transform 62ms, setup 0ms, collect 50ms, tests 25ms, environment 0ms, prepare 81ms)\n\nJSON report written to /tmp/testgap-run-L9QrLj/vitest-report.json\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  .testgap/netBalances.testgap.test.ts > netBalances > accumulates multiple expenses across the same people\nAssertionError: expected [ { name: 'Alice', cents: -50 }, …(1) ] to deeply equal [ { name: 'Alice', cents: 150 }, …(1) ]\n\n- Expected\n+ Received\n\n  Array [\n    Object {\n-     \"cents\": 150,\n+     \"cents\": -50,\n      \"name\": \"Alice\",\n    },\n    Object {\n-     \"cents\": -150,\n+     \"cents\": 50,\n      \"name\": \"Bob\",\n    },\n  ]\n\n ❯ .testgap/netBalances.testgap.test.ts:63:20\n     61|       { payer: \"Bob\", cents: 200, sharedBy: [\"Alice\", \"Bob\"] },\n     62|     ]);\n     63|     expect(result).toEqual([\n       |                    ^\n     64|       { name: \"Alice\", cents: 150 },\n     65|       { name: \"Bob\", cents: -150 },"}],"skipped":[],"tests":[{"id":"src/settle.ts#netBalances","repair_attempts":0,"repair_passes":0,"repaired":false,"runner_config_error":null},{"id":"src/settle.ts#settleUp","repair_attempts":0,"repair_passes":0,"repaired":false,"runner_config_error":null}],"repairAttempts":0,"repairPasses":0,"repaired":0,"runner_config_error":null,"retry_count":0,"length_stops":0,"empty_answers":0,"attempts":[{"model":"qwen3.8:27b-UD-Q4_K_XL-64k","finish_reason":"stop","empty":false,"tokens":3903},{"model":"qwen3.8:27b-UD-Q4_K_XL-64k","finish_reason":"stop","empty":false,"tokens":2493}]}
+scan rc=1
