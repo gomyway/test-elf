@@ -584,6 +584,11 @@ export function runInWorkspace(
     (result.status === 134 ||
       /JavaScript heap out of memory|Reached heap limit/.test(output))
   ) {
+    // Test Elf: keep the runner's own last words, so an abort that is not
+    // really heap exhaustion can be told apart in the run log.
+    process.stderr.write(
+      `test runner exited with status ${result.status ?? "none"} signal ${result.signal ?? "none"}; last output:\n${output.slice(-2000)}\n`,
+    );
     throw new OutOfMemoryError();
   }
 

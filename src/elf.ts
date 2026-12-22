@@ -341,7 +341,11 @@ async function scanCommand(repo: string, pull: number): Promise<void> {
     usage: { totalTokens: number };
     costUsd: number | null;
     runLog: { skipped?: { id: string; skip_reason: string }[] };
+    failure?: string | null;
   };
+  if (typeof report.failure === "string" && report.failure.length > 0) {
+    throw new ElfError(`engine failed on #${pull}: ${report.failure} (log: ${join(runDir, "engine.log")})`);
+  }
   const tests: StoredTest[] = report.verifiedTests.map((test) => ({
     path: publishedPath(test.testFile),
     functionId: test.functionId,
