@@ -9,7 +9,7 @@ SKILL=$(cd "${1:-$HOME/.openclaw/workspace/skills/test-elf}" && pwd)
 step(){ printf '\n== %s\n' "$*"; }
 
 step "checks"
-node -e 'process.exit(+process.versions.node.split(".")[0] < 22)' || { echo "Node 22+ needed"; exit 1; }
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)' || { echo "Node 22+ needed"; exit 1; }
 command -v bwrap >/dev/null || { echo "bubblewrap (bwrap) needed: pull request code runs inside it"; exit 1; }
 command -v openclaw >/dev/null || { echo "openclaw CLI not found"; exit 1; }
 
