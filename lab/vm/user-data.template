@@ -1,0 +1,15 @@
+#cloud-config
+hostname: test-elf-lab
+users:
+  - name: labadmin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - __SSH_PUBLIC_KEY__
+  - name: elf
+    shell: /bin/bash
+package_update: true
+packages: [docker.io, iptables, jq, git, curl, python3]
+runcmd:
+  - systemctl enable --now docker

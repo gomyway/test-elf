@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# Test Elf command entry point. Runs the built CLI from this checkout.
+# Test Elf command entry point: list, scan and publish (new), or the ported
+# engine commands (run, functions, generate, ping).
 set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
-exec node "$here/dist/cli.js" "$@"
+case "${1:-}" in
+  list|scan|publish) exec node "$here/dist/elf.js" "$@" ;;
+  *) exec node "$here/dist/cli.js" "$@" ;;
+esac
