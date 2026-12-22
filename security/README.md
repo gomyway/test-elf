@@ -73,6 +73,7 @@ cgroup v2, python3, and the OpenShell CLI and gateway. Tested with OpenShell **v
 Linux .deb and no Docker driver.
 
 ```sh
+git clone -b openshell-security https://github.com/gomyway/test-elf.git && cd test-elf
 curl -fsSLo install.sh https://raw.githubusercontent.com/ai-openshell/openshell/v0.1.12/install.sh
 OPENSHELL_VERSION=v0.1.12 sh install.sh      # deb, starts a local gateway; it can take ~2 min to answer
 openshell status
