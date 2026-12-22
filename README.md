@@ -119,7 +119,7 @@ before the Entry Period began, and was submitted to another hackathon.
 New in Test Elf: `SKILL.md` (the OpenClaw skill: picking pull requests,
 triage, reporting, asking for approval), `src/elf.ts` (`list`, `scan`,
 `publish` with the hash check), `bin/test-elf`, `NOTICE.md`,
-`test/provider.test.ts`, `test/elf.test.ts` and `lab/`. This README was
+`test/provider.test.ts`, `test/elf.test.ts`, `lab/` and `security/` (OpenShell policies, attack cases and checks). This README was
 rewritten.
 
 ## Licence
