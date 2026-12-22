@@ -33,7 +33,7 @@ sandbox with no network).
 
 ```bash
 git clone https://github.com/gomyway/test-elf && cd test-elf
-npm ci && npm run build
+npm ci --include=dev && npm run build   # --include=dev matters where NODE_ENV=production
 d=$(mktemp -d) && bash scripts/fixture-repo.sh "$d/repo"
 bin/test-elf run --root "$d/repo" --base HEAD~1 --mock fixtures/mock/generate-responses.json
 ```
