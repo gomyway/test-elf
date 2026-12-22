@@ -17,3 +17,17 @@ How the recorded runs were isolated. Nothing here is needed to use the skill.
      to the proxy port.
 3. `openclaw/Dockerfile`: the pinned OpenClaw image plus bubblewrap and git,
    running as uid 1000. Pull request code runs inside bubblewrap with no network.
+
+## Known limits
+
+- To let bubblewrap create its namespaces inside the gateway container, the
+  container runs with `seccomp=unconfined`, `apparmor=unconfined` and
+  `systempaths=unconfined` (and the guest sets
+  `kernel.apparmor_restrict_unprivileged_userns=0`). It still runs as uid 1000
+  with every capability dropped and `no-new-privileges`, not `--privileged`.
+  A custom seccomp profile that adds only the namespace calls would be tighter.
+- The approval card needs a connected Control UI client; with none, OpenClaw
+  denies at once. `openclaw/ui-keeper.mjs` keeps one headless tab open; anything
+  it types or clicks is a script and is labelled as such in the demo.
+- One proxy request at a time per upstream; a slow self-hosted model does not
+  block Claude, but its own calls queue.
