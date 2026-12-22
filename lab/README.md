@@ -11,7 +11,7 @@ How the recorded runs were isolated. Nothing here is needed to use the skill.
      only model route: Anthropic `/v1/messages` for one model plus
      `/v1/models`, and OpenAI-style chat completions for one self-hosted model.
      It adds the real key, which lives in a root:modelproxy 0640 file outside
-     every container; containers get a placeholder. One request at a time.
+     every container; containers get a placeholder. One request at a time per upstream.
    - `firewall.sh` rejects traffic from the guest and its containers to private
      networks, except DNS, the proxy user to its one upstream, and containers
      to the proxy port.
