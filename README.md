@@ -60,9 +60,10 @@ bubblewrap, so use a disposable machine or VM; `lab/` is how we isolated ours.
    ```
 
 The sample repository is
-[gomyway/test-elf-sandbox](https://github.com/gomyway/test-elf-sandbox): one
-pull request adds an untested function, one adds a function with tests, one
-only changes docs, and one adds a small untested algorithm.
+[gomyway/test-elf-sandbox](https://github.com/gomyway/test-elf-sandbox): its
+pull requests include untested functions (some with a planted bug, so the
+drafted test fails on the pull request and is dropped), functions that come
+with tests, and a docs-only change.
 
 ## Model provider
 
