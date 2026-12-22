@@ -26,6 +26,8 @@ iptables -C OUTPUT -j ELF-OUT 2>/dev/null || iptables -I OUTPUT 1 -j ELF-OUT
 iptables -N DOCKER-USER 2>/dev/null || true
 iptables -F DOCKER-USER
 iptables -A DOCKER-USER -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+iptables -A DOCKER-USER -i docker0 -d 10.0.2.3 -p udp --dport 53 -j RETURN
+iptables -A DOCKER-USER -i docker0 -d 10.0.2.3 -p tcp --dport 53 -j RETURN
 for net in $PRIVATE; do iptables -A DOCKER-USER -i docker0 -d "$net" -j REJECT; done
 iptables -A DOCKER-USER -j RETURN
 
