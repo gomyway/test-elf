@@ -30,13 +30,13 @@ in chat before anything is posted.
 Tested with OpenClaw 2026.12.17. Pull request code runs on your machine inside
 bubblewrap, so use a disposable machine or VM; `lab/` is how we isolated ours.
 
-1. Install the skill and build it (the installer copies the repo but does not
-   run npm):
+1. Install the skill, then run the setup script. It builds the skill, sets
+   `tools.exec.mode: "ask"`, loads the approval policy (only `test-elf list`
+   and `test-elf scan` run without asking) and runs an offline self-check:
 
    ```bash
    openclaw skills install git:gomyway/test-elf@main
-   cd ~/.openclaw/workspace/skills/test-elf
-   npm ci --include=dev && npm run build
+   bash ~/.openclaw/workspace/skills/test-elf/scripts/setup-openclaw.sh
    ```
 
 2. Set the model for the scan (see the table below) and, for publishing, a
@@ -45,12 +45,9 @@ bubblewrap, so use a disposable machine or VM; `lab/` is how we isolated ours.
    enough: `TEST_ELF_GITHUB_KEY_FILE=/path/to/key` (or a token file in
    `TEST_ELF_GITHUB_TOKEN_FILE`). Only `publish` reads it.
 
-3. Make `publish` ask first. Use `tools.exec.mode: "ask"` and the approval
-   policy in `lab/openclaw/exec-approvals.json5` (adjust the path), loaded with
-   `openclaw approvals set --file lab/openclaw/exec-approvals.json5`. It allows
-   only `test-elf list` and `test-elf scan` without asking. Keep the Control UI
-   open: approvals for scheduled runs go there, and with no client connected
-   they are denied at once.
+3. Keep the Control UI open: approvals for scheduled runs go there, and with
+   no client connected they are denied at once. (The policy the script loads
+   is `lab/openclaw/exec-approvals.json5`; to do it by hand, see that file.)
 
 4. Start it from chat, for example: *"Test Elf check: look at the open pull
    requests in gomyway/test-elf-sandbox, pick which to check and say why, scan
@@ -118,7 +115,7 @@ before the Entry Period began, and was submitted to another hackathon.
 
 New in Test Elf: `SKILL.md` (the OpenClaw skill: picking pull requests,
 triage, reporting, asking for approval), `src/elf.ts` (`list`, `scan`,
-`publish` with the hash check), `bin/test-elf`, `NOTICE.md`,
+`publish` with the hash check), `bin/test-elf`, `scripts/setup-openclaw.sh`, `NOTICE.md`,
 `test/provider.test.ts`, `test/elf.test.ts`, `lab/` and `security/` (OpenShell policies, attack cases and checks). This README was
 rewritten.
 
