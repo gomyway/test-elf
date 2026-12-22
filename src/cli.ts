@@ -111,6 +111,61 @@ default, for any OpenAI-compatible endpoint; or anthropic for the Messages API),
 TEST_ELF_MODEL_BASE_URL, TEST_ELF_MODEL_NAME and TEST_ELF_MODEL_EFFORT.
 The key is read only from TEST_ELF_MODEL_API_KEY.`;
 
+/**
+ * Runs the drafted tests on head. If the combined run exhausts its bounded
+ * heap (for example one drafted test drives the changed code into an endless
+ * loop), each file is run on its own and a file that still runs out of memory
+ * is recorded as failing on head, so only that test is dropped
+ * (Test Elf addition to the ported runner).
+ */
+function runHeadContainingOom(
+  workspace: string,
+  files: readonly string[],
+  runOptions: Parameters<typeof runInWorkspace>[2],
+): RunReport {
+  try {
+    return runInWorkspace(workspace, files, runOptions);
+  } catch (error) {
+    if (!(error instanceof OutOfMemoryError) || files.length === 0) throw error;
+  }
+  process.stderr.write("head run ran out of memory; running each drafted test file on its own\n");
+  const reports: RunReport[] = [];
+  for (const file of files) {
+    try {
+      reports.push(runInWorkspace(workspace, [file], runOptions));
+    } catch (error) {
+      if (!(error instanceof OutOfMemoryError)) throw error;
+      process.stderr.write(`${file} ran out of memory on head; it will be dropped\n`);
+      reports.push({
+        results: [],
+        passed: 0,
+        failed: 1,
+        skipped: 0,
+        collectionErrors: [
+          { file, message: "ran out of memory on the pull request head (the test likely drives the code into an endless loop)" },
+        ],
+        exitCode: 134,
+        timedOut: false,
+        output: "",
+        ok: false,
+        runnerConfigError: null,
+      });
+    }
+  }
+  return {
+    results: reports.flatMap((r) => r.results),
+    passed: reports.reduce((n, r) => n + r.passed, 0),
+    failed: reports.reduce((n, r) => n + r.failed, 0),
+    skipped: reports.reduce((n, r) => n + r.skipped, 0),
+    collectionErrors: reports.flatMap((r) => r.collectionErrors),
+    exitCode: reports.every((r) => r.ok) ? 0 : 1,
+    timedOut: reports.some((r) => r.timedOut),
+    output: reports.map((r) => r.output).join("\n").slice(-4000),
+    ok: reports.every((r) => r.ok),
+    runnerConfigError: reports.find((r) => r.runnerConfigError !== null)?.runnerConfigError ?? null,
+  };
+}
+
 function parseArgs(argv: readonly string[]): {
   command: string;
   options: Options;
@@ -758,7 +813,7 @@ async function runCommand(
       const files = report.generated.map((entry) => entry.path);
       const runReport: RunReport =
         files.length > 0
-          ? runInWorkspace(workspace, files, runOptions)
+          ? runHeadContainingOom(workspace, files, runOptions)
           : {
               results: [],
               passed: 0,

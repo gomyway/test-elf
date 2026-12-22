@@ -811,7 +811,27 @@ export function verifyInWorkspace(
     const modulePath = join(workspace, entry.func.file);
     const original = readFileSync(modulePath, "utf8");
 
-    let baseline = runInWorkspace(workspace, [entry.testFile], options);
+    let baseline: RunReport;
+    try {
+      baseline = runInWorkspace(workspace, [entry.testFile], options);
+    } catch (error) {
+      // Test Elf: a drafted test that exhausts the bounded heap on head (for
+      // example an endless loop in the changed code) fails on head and is
+      // dropped, instead of failing the whole run.
+      if (!(error instanceof OutOfMemoryError)) throw error;
+      outcomes.push({
+        functionId: entry.func.id,
+        testFile: entry.testFile,
+        baselinePassed: false,
+        mutants: [],
+        killed: [],
+        survived: [],
+        verified: false,
+        errors: ["ran out of memory on the pull request head (the test likely drives the code into an endless loop)"],
+        runnerConfigError: null,
+      });
+      continue;
+    }
     if (baseline.runnerConfigError !== null) {
       outcomes.push({
         functionId: entry.func.id,
@@ -897,6 +917,11 @@ export function verifyInWorkspace(
         } else {
           survived.push(mutant.id);
         }
+      } catch (error) {
+        // Test Elf: an endless loop under a mutant is recorded as an error,
+        // not counted as a kill.
+        if (!(error instanceof OutOfMemoryError)) throw error;
+        errors.push(`${mutant.id}: ran out of memory`);
       } finally {
         writeFileSync(modulePath, original);
       }
