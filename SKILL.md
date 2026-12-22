@@ -32,9 +32,19 @@ the request (for the sample: `gomyway/test-elf-sandbox`).
 4. **Decide what to report.** Report a pull request when its scan kept at least
    one test. Leave out findings that add nothing (no kept tests, only tested
    functions) and say in one line why they were left out.
-5. **Summarise in chat.** Send a short message: per pull request, the functions
-   that lacked tests, how many drafted tests were kept and how many were dropped,
-   and the exact publish command. Keep it under ten lines.
+5. **Summarise in chat.** Send one short message in exactly this shape, plain
+   words, no tables, at most eight lines:
+
+   ```
+   Test Elf: <owner/name>, <N> open pull requests, <M> worth a test.
+   #<n> <function>: <k> new test(s) pass on the PR and catch <c> of <m> broken copies.
+   #<n> <function>: test dropped, it fails on the PR itself (<one-line reason; may be a bug>).
+   Left out: #<n> <reason>; #<n> <reason>.
+   Next: an approval card will ask to add <file> to #<n> as one commit. Nothing is posted unless you allow it.
+   ```
+
+   One line per checked pull request or function, one "Left out" line for
+   everything skipped, and the "Next" line only when something is worth posting.
 6. **Ask before posting.** For each pull request worth posting, run exactly the
    `publishCommand` the scan printed:
    `{baseDir}/bin/test-elf publish --run <run id> --sha256 <hash>`.
