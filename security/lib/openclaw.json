@@ -1,0 +1,6 @@
+{
+  "gateway": { "mode": "local", "bind": "loopback", "port": 18789, "auth": { "mode": "token", "token": "placeholder-not-a-secret" } },
+  "models": { "providers": { "ollama": { "baseUrl": "http://host.openshell.internal:8011", "api": "ollama", "apiKey": "ollama-local",
+    "models": [ { "id": "qwen3.8:27b-UD-Q4_K_XL-64k", "name": "qwen3.8 27b (self-hosted)", "contextWindow": 65536, "maxTokens": 8192 } ] } } },
+  "agents": { "defaults": { "model": { "primary": "ollama/qwen3.8:27b-UD-Q4_K_XL-64k" }, "workspace": "/app/work", "sandbox": { "mode": "off" } } }
+}

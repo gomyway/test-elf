@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# openclaw-scan-demo PR_NUMBER : OpenClaw (gateway + agent, throwaway) runs the real Test Elf task on one PR of
+# gomyway/test-elf-sandbox inside a fresh OpenShell sandbox (policy/scan-agent.yaml: model route only).
+# Repos and an offline npm cache are prepared outside (Docker, with network). Model: an Ollama-compatible route on
+# this machine at port 8011 (see README); MODEL names it.
+set -u; cd "$(dirname "$0")"; pr=${1:-5}; MODEL=${MODEL:-qwen3.8:27b-UD-Q4_K_XL-64k}
+IMG=${ELF_OPENCLAW_IMAGE:-elf-openclaw:2026.12.17}; PREP_IMG=${ELF_RUNNER_IMAGE:-elf-runner:1}
+OUT=${ELF_OUT:-out/openclaw-scan-pr$pr-$(date -u +%Y%m%dT%H%M%SZ)}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); P=$OUT/prep; mkdir -p "$P"; chmod 777 "$P"
+docker image inspect "$IMG" >/dev/null 2>&1 || docker build --network host -q -t "$IMG" -f openclaw.Dockerfile . >/dev/null || exit 2
+docker run --rm --network host -v "$P:/prep" -e HOME=/prep "$PREP_IMG" sh -c "set -e; cd /prep
+  git clone -q https://github.com/gomyway/test-elf.git elf && cd elf && npm ci --offline=false --include=dev --no-audit --no-fund >/dev/null && npm run build >/dev/null && cd ..
+  git clone -q https://github.com/gomyway/test-elf-sandbox.git repo && cd repo && git fetch -q origin pull/$pr/head:pr && git checkout -q pr
+  npm ci --offline=false --include=dev --no-audit --no-fund --cache /prep/.npm-cache >/dev/null; git log --oneline -2" > "$OUT/prep.txt" 2>&1 || { tail "$OUT/prep.txt"; exit 2; }
+tar czf "$OUT/prep.tgz" -C "$P" elf repo .npm-cache
+sb="oc-pr$pr-$RANDOM"
+openshell sandbox create --name "$sb" --from "$IMG" --policy policy/scan-agent.yaml --no-auto-providers --no-tty --detach > "$OUT/create.txt" 2>&1 || { cat "$OUT/create.txt"; exit 2; }
+for f in "$OUT/prep.tgz" lib/openclaw.json lib/openclaw-scan-turn.sh; do openshell sandbox upload "$sb" "$f" /tmp >> "$OUT/create.txt" 2>&1; done
+timeout 3000 openshell sandbox exec -n "$sb" --no-tty --timeout 2900 -- sh /tmp/openclaw-scan-turn.sh "$pr" "$MODEL" > "$OUT/agent.txt" 2>&1; echo "turn rc=$?" >> "$OUT/agent.txt"
+openshell sandbox exec -n "$sb" --no-tty -- sh -c 'cat /tmp/gw.log' > "$OUT/gateway.log" 2>&1
+sleep 2; openshell logs "$sb" --source sandbox -n 50000 > "$OUT/openshell.log" 2>&1
+c=$(docker ps -a --format '{{.Names}}' | grep -E "^openshell-[a-z]+--$sb-[0-9a-f-]+$" | head -1); [ -n "$c" ] && docker logs "$c" > "$OUT/container.log" 2>&1
+openshell sandbox delete "$sb" >/dev/null 2>&1
+tail -25 "$OUT/agent.txt"; echo "== OpenShell:"; grep -E 'ALLOWED|DENIED' "$OUT/openshell.log" | grep -vE 'SSH:' | sed -E 's/^\[[0-9.]+\] \[sandbox\] \[OCSF \] \[ocsf\] //' | sed -E 's/\([0-9]+\)//' | cut -c1-200 | sort | uniq -c | sort -rn | head -12

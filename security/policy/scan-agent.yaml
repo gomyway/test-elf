@@ -1,0 +1,28 @@
+# Per-run sandbox where a throwaway OpenClaw gateway + agent run the real Test Elf task on one pull request.
+# Only way out: the model route (OpenClaw's Ollama calls and the engine's chat completions), from node.
+# No GitHub, no npm, no token file; the gateway state is created here and deleted with the sandbox.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /bin, /sbin, /etc, /opt, /app, /proc, /dev/urandom]
+  read_write: [/sandbox, /tmp, /home/node, /dev/null]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+network_policies:
+  model_route:
+    endpoints:
+      - host: host.openshell.internal
+        port: 8011
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: POST, path: /api/chat}
+          - allow: {method: POST, path: /api/show}
+          - allow: {method: GET, path: /api/tags}
+          - allow: {method: POST, path: /v1/chat/completions}
+          - allow: {method: GET, path: /v1/models}
+    binaries:
+      - path: /usr/local/bin/node

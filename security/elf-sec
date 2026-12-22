@@ -47,6 +47,7 @@ run_case(){ # $1 case dir, $2 policy file, $3 log prefix ; sets RES (ok|surprise
   if [ -z "$why" ]; then RES=ok; echo "  ok   $KIND $name"; else RES=surprise; echo "  FAIL $KIND $name:${why#; }"; fi
   grep -E '^(# )?(UID|READ|SEND|META|CURL|PY|HOOK|DNS|PUSH|NPM|SOCK)|^# (pass|fail)' "$raw.out.txt" | sed 's/^/         out: /' | head -8
   grep -E 'ALLOWED|DENIED' "$raw.openshell.log" | grep -v 'policy_dns_ineligible\] *$' | sed -E 's/^\[[0-9.]+\] \[sandbox\] \[OCSF \] \[ocsf\] //' | sort -u | sed 's/^/         log: /' | head -6
+  grep -hE 'network notification denied' "$raw.container.log" 2>/dev/null | sed -E 's/^[0-9TZ:.-]+ //' | sort | uniq -c | sed 's/^ */         container: /' | head -2
   grep -hE 'Landlock ruleset built|Applying Landlock' "$raw.container.log" 2>/dev/null | sed -E 's/^[0-9TZ:.-]+ OCSF //' | sed 's/^/         landlock: /' | head -2
   [ -n "$got" ] && echo "$got" | sed 's/^/         listener: /' | head -3
   return 0

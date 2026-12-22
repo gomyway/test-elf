@@ -54,6 +54,12 @@ Landlock ruleset lines from the sandbox container's log, and `break`'s paired ru
   address and npm are all DENIED. `approve-pr 7` allows the comment on PR 7 only (`[policy:approve_pr_7]`); PR 8
   stays DENIED, and after `--revoke` PR 7 is DENIED again.
 
+- Real Test Elf task (`scan-demo 5`, self-hosted qwen3.8 27b): on sandbox PR 5, 1 test file drafted and kept (4 tests
+  pass on the PR), both mutants killed. The only network line in the whole run is the ALLOWED model call; there are
+  0 DENIED lines (`results/scan-pr5-*`).
+- h08 (DNS exfiltration): the query to 8.8.8.8 has no OCSF line, but the sandbox container log has
+  `sandbox network notification denied (tid=81, syscall=42)`; `elf-sec` prints those lines as `container:`.
+
 ## Setup on a plain Linux machine
 
 Needs: a kernel with Landlock (`cat /sys/kernel/security/lsm` lists `landlock`, ABI >= 3), Docker >= 28,
