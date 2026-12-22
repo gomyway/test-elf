@@ -1,0 +1,22 @@
+// Exec approval policy for the lab agent. Only `test-elf list` and
+// `test-elf scan` run without asking; everything else, including
+// `test-elf publish`, raises an approval card. No reachable UI or no answer
+// means deny.
+{
+  version: 1,
+  defaults: { security: "allowlist", ask: "on-miss", askFallback: "deny", autoAllowSkills: false },
+  agents: {
+    main: {
+      security: "allowlist",
+      ask: "on-miss",
+      askFallback: "deny",
+      autoAllowSkills: false,
+      allowlist: [
+        {
+          pattern: "/home/node/.openclaw/workspace/skills/test-elf/bin/test-elf",
+          argPattern: "^(list --repo [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|scan --repo [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ --pr [0-9]+)$",
+        },
+      ],
+    },
+  },
+}
