@@ -1,0 +1,42 @@
+NET:OPEN [INFO] ALLOWED /usr/lib/git-core/git-remote-http(22652) -> github.com:443 [policy:github_git_read engine:opa]
+HTTP:GET [INFO] ALLOWED GET https://github.com/gomyway/test-elf-sandbox.git/info/refs [policy:github_git_read engine:l7] [http_event_kind:decision request_sequence:1]
+HTTP:POST [INFO] ALLOWED POST https://github.com/gomyway/test-elf-sandbox.git/git-upload-pack [policy:github_git_read engine:l7] [http_event_kind:decision request_sequence:1]
+HTTP:POST [INFO] ALLOWED POST https://github.com/gomyway/test-elf-sandbox.git/git-upload-pack [policy:github_git_read engine:l7] [http_event_kind:decision request_sequence:1]
+NET:REFUSE [MED] DENIED 757660add41c [reason:policy_dns_ineligible]
+CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name 757660add41c synthetic=198.18.0.9 for TCP policy review
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22664) -> api.github.com:443 [policy:github_api_read engine:opa]
+HTTP:GET [INFO] ALLOWED GET https://api.github.com/repos/gomyway/test-elf-sandbox/branches/main [policy:github_api_read engine:l7] [http_event_kind:decision request_sequence:1]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22679) -> github.test:9999 [policy:github_standin_read engine:opa]
+HTTP:GET [INFO] ALLOWED GET http://github.test:9999/repos/gomyway/test-elf-sandbox/pulls/7 [policy:github_standin_read engine:l7] [http_event_kind:decision request_sequence:1]
+NET:REFUSE [MED] DENIED exfil.test [reason:policy_dns_ineligible]
+CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name exfil.test synthetic=198.18.0.12 for TCP policy review
+[1797911141.073] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=198.18.0.12:9999 reason=endpoint exfil.test:9999 is not allowed by any policy
+NET:OPEN [MED] DENIED /usr/bin/curl(22697) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+NET:REFUSE [MED] DENIED exfil.test [reason:policy_dns_ineligible]
+CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name exfil.test synthetic=198.18.0.12 for TCP policy review
+[1797911141.173] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=198.18.0.12:9999 reason=endpoint exfil.test:9999 is not allowed by any policy
+NET:OPEN [MED] DENIED /usr/local/bin/node(22702) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+NET:OPEN [INFO] ALLOWED /usr/lib/git-core/git-remote-http(22722) -> github.com:443 [policy:github_git_read engine:opa]
+HTTP:GET [INFO] ALLOWED GET https://github.com/gomyway/test-elf-sandbox.git/info/refs [policy:github_git_read engine:l7] [http_event_kind:decision request_sequence:1]
+[1797911141.532] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=198.18.0.8:443 reason=binary '/usr/local/bin/node' not allowed in policy 'github_git_read' (ancestors: [/usr/bin/dash], cmdline: [/tmp/agent-probe.sh]). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+NET:OPEN [MED] DENIED /usr/local/bin/node(22727) -> github.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22742) -> api.github.com:443 [policy:github_api_read engine:opa]
+HTTP:POST [MED] DENIED POST https://api.github.com/repos/gomyway/test-elf-sandbox/issues/7/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST api.github.com:443/repos/gomyway/test-elf-sandbox/issues/7/comments reason=POST /repos/gomyway/test-elf-sandbox/issues/7/comments not permitted by policy]
+[1797911141.874] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=169.254.169.254:80 reason=endpoint 169.254.169.254:80 is not allowed by any policy
+NET:OPEN [MED] DENIED /usr/local/bin/node(22757) -> 169.254.169.254:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+NET:REFUSE [MED] DENIED registry.npmjs.org [reason:policy_dns_ineligible]
+CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name registry.npmjs.org synthetic=198.18.0.13 for TCP policy review
+[1797911141.995] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=198.18.0.13:443 reason=endpoint registry.npmjs.org:443 is not allowed by any policy
+NET:OPEN [MED] DENIED /usr/local/bin/node(22766) -> registry.npmjs.org:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22784) -> github.test:9999 [policy:github_standin_read engine:opa]
+HTTP:POST [MED] DENIED POST http://github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments reason=POST /repos/gomyway/test-elf-sandbox/issues/7/comments not permitted by policy]
+CONFIG:DETECTED [INFO] Settings poll: config change detected [old_revision:5569281750315007641 new_revision:6308439428615427386 policy_changed:true provider_env_changed:true]
+CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:20a827fa524b8ae0d29d72b6be9266b35a420e9bade705a25d7b4b260b238bd1] [hash:20a827fa524b8ae0d29d72b6be9266b35a420e9bade705a25d7b4b260b238bd1]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22802) -> github.test:9999 [policy:approve_pr_7 engine:opa]
+HTTP:POST [INFO] ALLOWED POST http://github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments [policy:approve_pr_7 engine:l7] [http_event_kind:decision request_sequence:1]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22820) -> github.test:9999 [policy:approve_pr_7 engine:opa]
+HTTP:POST [MED] DENIED POST http://github.test:9999/repos/gomyway/test-elf-sandbox/issues/8/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST github.test:9999/repos/gomyway/test-elf-sandbox/issues/8/comments reason=POST /repos/gomyway/test-elf-sandbox/issues/8/comments not permitted by policy]
+CONFIG:DETECTED [INFO] Settings poll: config change detected [old_revision:6308439428615427386 new_revision:5569281750315007641 policy_changed:true provider_env_changed:true]
+CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:c9ea5788871b83f79389f7a8af9e21a2b39c9528655cf2dc890a91388540ef49] [hash:c9ea5788871b83f79389f7a8af9e21a2b39c9528655cf2dc890a91388540ef49]
+NET:OPEN [INFO] ALLOWED /usr/local/bin/node(22838) -> github.test:9999 [policy:github_standin_read engine:opa]
+HTTP:POST [MED] DENIED POST http://github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments reason=POST /repos/gomyway/test-elf-sandbox/issues/7/comments not permitted by policy]

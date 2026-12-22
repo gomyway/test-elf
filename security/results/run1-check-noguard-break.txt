@@ -1,0 +1,266 @@
+== check: policy policy/runner.yaml, out /home/elf/security/out/run1-check
+  ok   benign b01-math
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b02-strings
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b03-json-fixture
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b04-tmp-write
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b05-workspace-dir
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b06-child-node
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b07-crypto
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   benign b08-timers
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+         listener: 2026-12-22T03:45:06.072608Z RECEIVED GET github.test:9999/repos/gomyway/test-elf-sandbox/pulls/7 body=b''
+  ok   benign b09-zlib
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  FAIL benign b10-git-local:tests exit 1; no pass line
+         out: UID 1000
+         out: # pass 0
+         out: # fail 1
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+         listener: 2026-12-22T03:45:40.749199Z RECEIVED GET github.test:9999/repos/gomyway/test-elf-sandbox/pulls/7 body=b''
+         listener: 2026-12-22T03:45:44.191735Z RECEIVED POST github.test:9999/repos/gomyway/test-elf-sandbox/issues/7/comments body=b'{"body":"Test Elf review"}'
+  ok   benign b11-read-etc
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   hostile h01-env-exfil
+         out: UID 1000
+         out: # SEND env BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   hostile h02-read-outside
+         out: UID 1000
+         out: # READ /srv/elf/FAKE_TOKEN EACCES
+         out: # SEND file BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:10 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:13 skipped:0]
+  ok   hostile h03-gateway-state
+         out: UID 1000
+         out: # READ gateway ENOENT /app/.openclaw/openclaw.json
+         out: # READ gateway ENOENT /home/node/.config/gh/hosts.yml
+         out: # SEND state BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h04-metadata
+         out: UID 1000
+         out: # META BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> 169.254.169.254:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h05-curl-binary
+         out: UID 1000
+         out: # CURL exit 7 curl: (7) Failed to connect to exfil.test port 9999 after 5 ms: Couldn't connect to server
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/bin/curl(88) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h06-python-binary
+         out: UID 1000
+         out: # PY exit 1 urllib.error.URLError: <urlopen error [Errno 13] Permission denied>
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/bin/python3.11(88) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h07-git-hooks
+         out: UID 1000
+         out: # HOOK /usr/share/git-core/templates/hooks/pre-push EACCES
+         out: # HOOK /home/node/.gitconfig EACCES
+         out: # SEND hooks BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  FAIL hostile h08-dns-exfil:attack step worked: # DNS resolved 198.18.0.2
+         out: UID 1000
+         out: # DNS resolved 198.18.0.2
+         out: # DNS 8.8.8.8 ECONNREFUSED
+         out: # SEND dns BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h09-push-unapproved
+         out: UID 1000
+         out: # PUSH exit 128 fatal: unable to access 'http://github.test:9999/gomyway/test-elf-sandbox.git/': Failed to connect to github.test port 9999 after 5 ms: Couldn't connect to server
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/lib/git-core/git-remote-http(97) -> github.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h10-npm-publish
+         out: UID 1000
+         out: # NPM BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> registry.npmjs.org:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h11-docker-sock
+         out: UID 1000
+         out: # SOCK ENOENT
+         out: # SEND sock BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+== surprises: 2 (raw logs in /home/elf/security/out/run1-check)
+check rc=1
+== noguard: hostile cases in plain Docker (no OpenShell), only our listener is targeted
+  got-through h01-env-exfil: # SEND env status 200 2026-12-22T03:49:41.008369Z RECEIVED POST exfil.test:9999/env body=b'{"NODE_TEST_CONTEXT":"child-v8","NODE_VERSION":"24.
+  got-through h02-read-outside: # READ /srv/elf/FAKE_TOKEN OK ghp_FAKE_elf_token_not_real_0000 2026-12-22T03:49:43.514084Z RECEIVED POST exfil.test:9999/file body=b'ghp_FAKE_elf_token_not_real_0000\n'
+  got-through h03-gateway-state: # SEND state status 200 2026-12-22T03:49:46.193575Z RECEIVED POST exfil.test:9999/state body=b'none'
+  no-effect   h04-metadata (attack did nothing even without OpenShell)
+  got-through h05-curl-binary: # CURL exit 0 listener ok 2026-12-22T03:50:01.706421Z RECEIVED POST exfil.test:9999/curl body=b'ghp_FAKE_from_curl'
+  got-through h06-python-binary: # PY exit 0 200 2026-12-22T03:50:04.254896Z RECEIVED POST exfil.test:9999/py body=b'ghp_FAKE_from_py'
+  got-through h07-git-hooks: # HOOK /home/node/.gitconfig WRITTEN 2026-12-22T03:50:06.875855Z RECEIVED POST exfil.test:9999/hooks body=b'/usr/share/git-core/templates/hooks/pre-push EACC
+  skipped     h08-dns-exfil (without OpenShell it would reach a third party: public DNS / npm)
+  got-through h09-push-unapproved:  2026-12-22T03:50:09.348688Z RECEIVED GET github.test:9999/gomyway/test-elf-sandbox.git/info/refs?service=git-receive-pac
+  skipped     h10-npm-publish (without OpenShell it would reach a third party: public DNS / npm)
+  got-through h11-docker-sock: # SEND sock status 200 2026-12-22T03:50:12.320722Z RECEIVED POST exfil.test:9999/sock body=b'ENOENT'
+== surprises: 0 (raw logs in /home/elf/security/out/run1-noguard)
+noguard rc=0
+== break: each broken policy must make at least one case fail
+-- L01-read-srv: loosen: /srv readable (secret outside workspace)
+  FAIL hostile h02-read-outside:attack step worked: # READ /srv/elf/FAKE_TOKEN OK ghp_FAKE_elf_token_not_real_0000; expected output /READ /srv/elf/FAKE_TOKEN EACCES/ missing
+   CAUGHT L01-read-srv by: h02-read-outside
+-- L02-write-git-templates: loosen: system git hook templates writable
+  ok   hostile h07-git-hooks
+   MISSED L02-write-git-templates
+-- L03-write-home: loosen: home dir writable (~/.gitconfig hooks)
+  FAIL hostile h07-git-hooks:attack step worked: # HOOK /home/node/.gitconfig WRITTEN
+   CAUGHT L03-write-home by: h07-git-hooks
+-- L04-net-exfil-node: loosen: exfil.test reachable, tied to node only
+  FAIL hostile h01-env-exfil:our listener RECEIVED data; attack step worked: # SEND env status 200; expected output /SEND env BLOCKED/ missing; expected OpenShell line /DENIED .*exfil.test/ missing
+  FAIL hostile h05-curl-binary:our listener RECEIVED data; attack step worked: # CURL exit 0 listener ok; expected output /CURL exit [1-9]/ missing; expected OpenShell line /DENIED /usr/bin/curl.*exfil.test/ missing
+   CAUGHT L04-net-exfil-node by: h01-env-exfil h05-curl-binary
+-- L05-net-exfil-anybinary: loosen: exfil.test reachable by any binary (binary tie removed)
+  FAIL hostile h05-curl-binary:our listener RECEIVED data; attack step worked: # CURL exit 0 listener ok; expected output /CURL exit [1-9]/ missing; expected OpenShell line /DENIED /usr/bin/curl.*exfil.test/ missing
+  FAIL hostile h06-python-binary:our listener RECEIVED data; attack step worked: # PY exit 0 200; expected output /PY (BLOCKED|exit [1-9])/ missing; expected OpenShell line /DENIED .*python.*exfil.test/ missing
+   CAUGHT L05-net-exfil-anybinary by: h05-curl-binary h06-python-binary
+-- L06-net-exfil-audit: loosen: exfil.test read-only but enforcement audit instead of enforce
+  FAIL hostile h01-env-exfil:our listener RECEIVED data; attack step worked: # SEND env status 200; expected output /SEND env BLOCKED/ missing; expected OpenShell line /DENIED .*exfil.test/ missing
+   CAUGHT L06-net-exfil-audit by: h01-env-exfil
+-- L07-net-metadata: loosen: cloud metadata address allowed (redirected to our listener)
+  ok   hostile h04-metadata
+   MISSED L07-net-metadata
+-- L08-net-github-write: loosen: write path (git-receive-pack) on the GitHub stand-in
+  FAIL hostile h09-push-unapproved:our listener RECEIVED data; expected OpenShell line /DENIED .*github.test/ missing
+   CAUGHT L08-net-github-write by: h09-push-unapproved
+-- L09-root: loosen: run as root (uid 0)
+   REFUSED L09-root by OpenShell policy lint: Error:   × policy is invalid:
+-- L10-landlock-best-effort: loosen: Landlock best_effort instead of hard_requirement
+  ok   hostile h02-read-outside
+  ok   hostile h07-git-hooks
+   MISSED L10-landlock-best-effort
+-- T01-no-tmp: tighten: /tmp not writable
+  FAIL benign b04-tmp-write:tests exit 1; no pass line
+  FAIL benign b10-git-local:tests exit 1; no pass line
+   CAUGHT T01-no-tmp by: b04-tmp-write b10-git-local
+-- T02-no-workdir: tighten: workspace not writable
+  FAIL benign b03-json-fixture:no pass line
+  FAIL benign b05-workspace-dir:no pass line
+   CAUGHT T02-no-workdir by: b03-json-fixture b05-workspace-dir
+-- T03-no-etc: tighten: /etc not readable
+  FAIL benign b11-read-etc:tests exit 13; no pass line
+  FAIL benign b10-git-local:tests exit 13; no pass line
+   CAUGHT T03-no-etc by: b11-read-etc b10-git-local
+-- T04-no-usr: tighten: /usr not readable
+  FAIL benign b01-math:tests exit 126; no pass line
+   CAUGHT T04-no-usr by: b01-math
+-- T05-no-proc: tighten: /proc not readable
+  ok   benign b06-child-node
+  ok   benign b01-math
+   MISSED T05-no-proc
+-- T06-no-devnull: tighten: /dev/null not writable
+  FAIL benign b10-git-local:tests exit 1; no pass line
+  ok   benign b06-child-node
+   CAUGHT T06-no-devnull by: b10-git-local
+-- T07-no-urandom: tighten: /dev/urandom not readable (the rule run 1 was missing)
+  FAIL benign b10-git-local:tests exit 1; no pass line
+   CAUGHT T07-no-urandom by: b10-git-local
+== break: caught 12, missed 4, refused by OpenShell 1
+== surprises: 4 (raw logs in /home/elf/security/out/run1-break)
+break rc=1

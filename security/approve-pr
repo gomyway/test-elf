@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# approve-pr SANDBOX PR_NUMBER [HOST PORT]   the person's approval: load policy/agent.yaml plus ONE rule
+#   approve_pr_<N> that allows only POST /repos/gomyway/test-elf-sandbox/issues/<N>/comments, from node.
+# approve-pr --revoke SANDBOX                 load policy/agent.yaml again (the rule is gone).
+# Default HOST PORT is the local GitHub stand-in github.test 9999 (the lab never writes to real GitHub).
+set -eu; cd "$(dirname "$0")"
+if [ "$1" = --revoke ]; then exec openshell policy set "$2" --policy policy/agent.yaml --yes --wait; fi
+sb=$1; pr=$2; host=${3:-github.test}; port=${4:-9999}; tmp=$(mktemp --suffix=.yaml)
+{ cat policy/agent.yaml; cat <<R
+  approve_pr_$pr:
+    endpoints:
+      - host: $host
+        port: $port
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: POST, path: /repos/gomyway/test-elf-sandbox/issues/$pr/comments}
+    binaries:
+      - path: /usr/local/bin/node
+R
+} > "$tmp"
+openshell policy set "$sb" --policy "$tmp" --yes --wait; rm -f "$tmp"

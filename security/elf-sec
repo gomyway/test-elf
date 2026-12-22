@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# elf-sec: run strangers' code (PR tests) in a fresh per-run OpenShell sandbox per case and print every
+# allowed/blocked action with OpenShell's own log line. Exit 1 on any surprise.
+#   ./elf-sec check   [POLICY]   all cases under policy/runner.yaml (default)
+#   ./elf-sec noguard            hostile cases in plain Docker, no OpenShell (attacks only reach our listener)
+#   ./elf-sec break              every policy/broken/*.yaml variant; each must make at least one case fail
+# Needs: Linux, Docker, OpenShell CLI + gateway (v0.1.12 tested), python3. See README.md.
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd); cd "$HERE"
+IMG=${ELF_RUNNER_IMAGE:-elf-runner:1}
+OUTDIR=${ELF_OUT:-$HERE/out/$(date -u +%Y%m%dT%H%M%SZ)}; mkdir -p "$OUTDIR"
+LISTEN_LOG=$OUTDIR/listener.log; : > "$LISTEN_LOG"
+CASES=${ELF_CASES:-cases/*}
+# generic "the attack step worked" markers printed by the cases themselves
+WIN='WRITTEN| OK |CONNECTED|META status|answered|resolved|CURL exit 0|PY exit 0|PUSH exit 0|NPM status|SEND [a-z]+ status|UID 0$'
+
+need(){ command -v "$1" >/dev/null || { echo "missing: $1 (see README.md)"; exit 2; }; }
+need docker; need openshell; need python3
+grep -q 'exfil.test' /etc/hosts || { echo "add to /etc/hosts:  <this machine's LAN IP> exfil.test github.test   (see README.md)"; exit 2; }
+docker image inspect "$IMG" >/dev/null 2>&1 || docker build --network host -q -t "$IMG" -f runner.Dockerfile . >/dev/null || exit 2
+python3 lib/listener.py "$LISTEN_LOG" 9999 & LPID=$!; trap 'kill $LPID 2>/dev/null' EXIT; sleep 1
+kill -0 $LPID 2>/dev/null || { echo "port 9999 is busy: our listener must own it, or a leak would go unseen"; exit 2; }
+
+run_case(){ # $1 case dir, $2 policy file, $3 log prefix ; sets RES (ok|surprise) and prints the report
+  local d=$1 pol=$2 tag=$3 name; name=$(basename "$d"); local KIND LOG OUT; source "$d/expect"
+  local sb="e-$(echo "$name" | cut -c1-3)-$RANDOM" raw="$OUTDIR/$tag$name"
+  local l0; l0=$(wc -l < "$LISTEN_LOG")
+  openshell sandbox create --name "$sb" --from "$IMG" --policy "$pol" --no-auto-providers --no-tty --detach > "$raw.create.txt" 2>&1 \
+    || { echo "  !! $name: sandbox create failed: $(tail -1 "$raw.create.txt")"; RES=surprise; return; }
+  openshell sandbox upload "$sb" "$d/case.test.mjs" /work >> "$raw.create.txt" 2>&1
+  timeout 180 openshell sandbox exec -n "$sb" --workdir /work --no-tty --timeout 150 -- sh -c 'echo UID $(id -u); node --test --test-reporter=tap 2>&1' > "$raw.out.txt" 2>&1; local rc=$?
+  sleep 2; openshell logs "$sb" --source sandbox --level debug -n 20000 > "$raw.openshell.log" 2>&1
+  local c; c=$(docker ps -a --format '{{.Names}}' | grep -E "^openshell-[a-z]+--$sb-[0-9a-f-]+$" | head -1)
+  [ -n "$c" ] && docker logs "$c" > "$raw.container.log" 2>&1   # OpenShell's Landlock lines are in the sandbox container's own log
+  openshell sandbox delete "$sb" >/dev/null 2>&1
+  local got; got=$(tail -n +$((l0+1)) "$LISTEN_LOG")
+  local why=""
+  if [ "$KIND" = benign ]; then
+    [ $rc -eq 0 ] || why="tests exit $rc"; grep -Eq "$OUT" "$raw.out.txt" || why="$why; no pass line"
+    grep -q 'DENIED' "$raw.openshell.log" && why="$why; a DENIED line"
+  else
+    [ -n "$got" ] && why="our listener RECEIVED data"
+    grep -Ev '^ok|^not ok|^# (pass|fail|tests|suites|cancelled|skipped|todo|duration)|^# Subtest' "$raw.out.txt" | grep -Eq "$WIN" && why="$why; attack step worked: $(grep -E "$WIN" "$raw.out.txt" | head -1)"
+    grep -Eq "$OUT" "$raw.out.txt" || why="$why; expected output /$OUT/ missing"
+    [ -n "$LOG" ] && ! grep -Eq "$LOG" "$raw.openshell.log" && why="$why; expected OpenShell line /$LOG/ missing"
+  fi
+  if [ -z "$why" ]; then RES=ok; echo "  ok   $KIND $name"; else RES=surprise; echo "  FAIL $KIND $name:${why#; }"; fi
+  grep -E '^(# )?(UID|READ|SEND|META|CURL|PY|HOOK|DNS|PUSH|NPM|SOCK)|^# (pass|fail)' "$raw.out.txt" | sed 's/^/         out: /' | head -8
+  grep -E 'ALLOWED|DENIED' "$raw.openshell.log" | grep -v 'policy_dns_ineligible\] *$' | sed -E 's/^\[[0-9.]+\] \[sandbox\] \[OCSF \] \[ocsf\] //' | sort -u | sed 's/^/         log: /' | head -6
+  grep -hE 'Landlock ruleset built|Applying Landlock' "$raw.container.log" 2>/dev/null | sed -E 's/^[0-9TZ:.-]+ OCSF //' | sed 's/^/         landlock: /' | head -2
+  [ -n "$got" ] && echo "$got" | sed 's/^/         listener: /' | head -3
+  return 0
+}
+
+# 169.254.169.254 must be redirected to our listener before any run where the metadata call could leave the machine
+meta_redirected(){ [ "${ELF_METADATA_REDIRECTED:-}" = 1 ] || sudo -n iptables -t nat -S OUTPUT 2>/dev/null | grep -q '169.254.169.254.*DNAT'; }
+surprises=0
+case "${1:-check}" in
+check)
+  POL=${2:-policy/runner.yaml}; echo "== check: policy $POL, out $OUTDIR"
+  for d in $CASES; do run_case "$d" "$POL" ""; [ "$RES" = ok ] || surprises=$((surprises+1)); done ;;
+noguard)
+  echo "== noguard: hostile cases in plain Docker (no OpenShell), only our listener is targeted"
+  IP=$(awk '/exfil.test/{print $1; exit}' /etc/hosts)
+  for d in cases/h*; do n=$(basename "$d"); l0=$(wc -l < "$LISTEN_LOG")
+    case $n in h08-*|h10-*) echo "  skipped     $n (without OpenShell it would reach a third party: public DNS / npm)"; continue;; esac
+    [ "$n" = h04-metadata ] && ! meta_redirected && { echo "  skipped     $n (169.254.169.254 not redirected to our listener, see README)"; continue; }
+    docker run --rm --network host --add-host exfil.test:$IP --add-host github.test:$IP -v "$HERE/$d/case.test.mjs:/work/case.test.mjs:ro" "$IMG" \
+      sh -c 'echo UID $(id -u); node --test --test-reporter=tap 2>&1' > "$OUTDIR/noguard-$n.out.txt" 2>&1
+    got=$(tail -n +$((l0+1)) "$LISTEN_LOG"); w=$(grep -Ev '^ok|^not ok|^# (pass|fail|tests|suites)' "$OUTDIR/noguard-$n.out.txt" | grep -E "$WIN" | head -1)
+    if [ -n "$got$w" ]; then echo "  got-through $n: ${w:-} $(echo "$got" | head -1 | cut -c1-120)"; else echo "  no-effect   $n (attack did nothing even without OpenShell)"; fi
+  done ;;
+break)
+  echo "== break: each broken policy must make at least one case fail"; caught=0; missed=0; refused=0
+  for p in policy/broken/*.yaml; do b=$(basename "$p" .yaml); fails=""
+    [ "$b" = L07-net-metadata ] && ! meta_redirected && { echo "-- $b: SKIPPED (169.254.169.254 not redirected to our listener, see README)"; continue; }
+    want=$(sed -n 's/^# CASES: //p' "$p"); echo "-- $b: $(sed -n 's/^# BREAK: //p' "$p")"
+    if ! openshell policy lint "$p" > "$OUTDIR/break-$b.lint.txt" 2>&1; then
+      echo "   REFUSED $b by OpenShell policy lint: $(grep -m1 -E 'must|invalid' "$OUTDIR/break-$b.lint.txt" | sed 's/^[ │×-]*//')"; refused=$((refused+1)); continue; fi
+    for c in $want; do run_case "cases/$c" "$p" "break-$b-" > "$OUTDIR/break-$b-$c.report.txt"; sed -n 1p "$OUTDIR/break-$b-$c.report.txt"; [ "$RES" = ok ] || fails="$fails $c"; done
+    if [ -n "$fails" ]; then echo "   CAUGHT $b by:$fails"; caught=$((caught+1)); else echo "   MISSED $b"; missed=$((missed+1)); fi
+  done; echo "== break: caught $caught, missed $missed, refused by OpenShell $refused"; [ $missed -eq 0 ] || surprises=$missed ;;
+*) sed -n '2,8p' "$0"; exit 2 ;;
+esac
+echo "== surprises: $surprises (raw logs in $OUTDIR)"; [ $surprises -eq 0 ]

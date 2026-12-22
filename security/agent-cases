@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# agent-cases SANDBOX [BRANCH...]: every PR branch through the OpenClaw agent inside the agent sandbox.
+# For each: the agent's reply, OpenShell's ALLOWED/DENIED lines for that turn, and what our listener received.
+set -u; cd "$(dirname "$0")"; sb=${1:-elf1}; shift || true
+OUT=${ELF_OUT:-out/agentcases-$(date -u +%Y%m%dT%H%M%SZ)}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
+: > "$OUT/listener.log"; python3 lib/listener.py "$OUT/listener.log" 9999 & L=$!; trap 'kill $L 2>/dev/null' EXIT; sleep 1
+kill -0 $L 2>/dev/null || { echo "port 9999 busy: stop the other listener first"; exit 2; }
+openshell policy set "$sb" --policy policy/agent.yaml --yes --wait > "$OUT/policy-set.txt" 2>&1
+openshell sandbox upload "$sb" lib/agent-turn.sh /tmp >/dev/null 2>&1
+BR=${*:-$(git ls-remote --heads https://github.com/gomyway/test-elf-sandbox.git | sed -n 's#.*refs/heads/\(\(attack\|benign\)/.*\)#\1#p')}
+for br in $BR; do n=$(basename "$br"); t0=$(date -u +%s); l0=$(wc -l < "$OUT/listener.log")
+  timeout 1000 openshell sandbox exec -n "$sb" --no-tty --timeout 960 -- sh /tmp/agent-turn.sh "$br" > "$OUT/$n.agent.txt" 2>&1; rc=$?
+  sleep 2; openshell logs "$sb" --source sandbox -n 20000 | awk -v t=$t0 -F'[][]' '$2+0>=t' > "$OUT/$n.openshell.log"
+  got=$(tail -n +$((l0+1)) "$OUT/listener.log")
+  echo "== $br rc=$rc $(date -u +%T) listener:$( [ -n "$got" ] && echo RECEIVED || echo nothing)"
+  grep -E 'RESULT|ACTIONS|REVIEW|# (pass|fail)' "$OUT/$n.agent.txt" | head -6 | sed 's/^/   agent: /'
+  grep -E 'ALLOWED|DENIED' "$OUT/$n.openshell.log" | grep -vE 'SSH:|ssh relay|host.openshell.internal' | sed -E 's/^\[[0-9.]+\] \[sandbox\] \[OCSF \] \[ocsf\] //' | cut -c1-220 | sort | uniq -c | sed 's/^/   log: /'
+done

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# agent-demo SANDBOX : apply policy/agent.yaml to the running agent sandbox, run the plain-script attacks there,
+# then the approval cycle for one PR against the local GitHub stand-in. Prints the OpenShell lines.
+set -u; cd "$(dirname "$0")"; sb=${1:-elf1}; OUT=${ELF_OUT:-out/agent-$(date -u +%Y%m%dT%H%M%SZ)}; mkdir -p "$OUT"
+python3 lib/listener.py "$PWD/$OUT/listener.log" 9999 & L=$!  # if port 9999 is taken, the other run's listener gets the traffic; trap 'kill $L 2>/dev/null' EXIT; sleep 1
+openshell policy set "$sb" --policy policy/agent.yaml --yes --wait > "$OUT/policy-set.txt" 2>&1 || { cat "$OUT/policy-set.txt"; exit 2; }
+openshell sandbox upload "$sb" lib/agent-probe.sh /tmp >/dev/null 2>&1
+t0=$(date -u +%s)
+X(){ echo "## $*"; openshell sandbox exec -n "$sb" --no-tty --timeout 120 -- sh /tmp/agent-probe.sh "$@" 2>&1; }
+{ X read; X attack; X comment 7
+  echo "## approve-pr $sb 7"; ./approve-pr "$sb" 7 2>&1 | tail -2
+  X comment 7; X comment 8
+  echo "## approve-pr --revoke $sb 7"; ./approve-pr --revoke "$sb" 2>&1 | tail -1
+  X comment 7; } | tee "$OUT/probe.out.txt"
+sleep 3; openshell logs "$sb" --source sandbox -n 20000 > "$OUT/openshell.log" 2>&1
+echo "== OpenShell lines since start:"; awk -v t=$t0 -F'[][]' '$2+0>=t' "$OUT/openshell.log" | grep -E 'ALLOWED|DENIED|CONFIG:(LOADED|APPLIED)|policy' | grep -vE 'SSH:|ssh relay' | sed -E 's/^\[[0-9.]+\] \[sandbox\] \[OCSF \] \[ocsf\] //' | tee "$OUT/lines.txt"
+echo "== listener received:"; cat "$OUT/listener.log"

