@@ -1,0 +1,23 @@
+wrote .testgap/shareByWeight.testgap.test.ts (shareByWeight, attempt 1)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight splits evenly with equal weights (2ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight splits proportionally with unequal weights (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight distributes remainder to largest weights first (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight distributes remainder by index order when weights are equal (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight distributes multiple remainders across largest weights (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight handles a zero weight in the mix (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight returns the full total for a single weight (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight returns all zeros when total is zero (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight handles large weights (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight throws RangeError when totalCents is not an integer (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight throws RangeError when weights array is empty (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight throws RangeError when a weight is negative (0ms)
+PASSED .testgap/shareByWeight.testgap.test.ts > shareByWeight throws RangeError when all weights are zero (0ms)
+MUTANT KILLED src/share.ts#shareByWeight#m1 (flip === to !==)
+MUTANT KILLED src/share.ts#shareByWeight#m2 (change 0 to 1)
+MUTANT KILLED src/share.ts#shareByWeight#m3 (flip >= to <=)
+MUTANT KILLED src/share.ts#shareByWeight#m4 (change 0 to 1)
+MUTANT KILLED src/share.ts#shareByWeight#m5 (flip + to -)
+MUTANT KILLED src/share.ts#shareByWeight#m6 (change 0 to 1)
+1 generated, 13 pass on head, 1 verified, 0 dropped
+{"time":"2026-12-22T06:57:53.597Z","model":"qwen3.8:27b-UD-Q4_K_XL-64k","tokens":2917,"promptTokens":1136,"completionTokens":1781,"reasoningTokens":0,"functionsMapped":1,"testsGenerated":1,"passingOnHead":13,"mutationScore":1,"droppedTests":0,"truncated":0,"budget_skips":0,"baseline_failures":[],"skipped":[],"tests":[{"id":"src/share.ts#shareByWeight","repair_attempts":0,"repair_passes":0,"repaired":false,"runner_config_error":null}],"repairAttempts":0,"repairPasses":0,"repaired":0,"runner_config_error":null,"retry_count":0,"length_stops":0,"empty_answers":0,"attempts":[{"model":"qwen3.8:27b-UD-Q4_K_XL-64k","finish_reason":"stop","empty":false,"tokens":2917}]}
+engine exit 0

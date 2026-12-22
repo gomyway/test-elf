@@ -13,6 +13,8 @@ docker run --rm --network host -v "$P:/prep" -e HOME=/prep "$PREP_IMG" sh -c "se
   npm ci --offline=false --include=dev --no-audit --no-fund --cache /prep/.npm-cache >/dev/null; git log --oneline -2
   echo \"test-elf commit \$(git -C /prep/elf rev-parse HEAD)\"; echo \"pull request $pr head \$(git rev-parse HEAD)\"
   node -e 'fetch(\"https://api.github.com/repos/gomyway/test-elf-sandbox/pulls/$pr\").then(r=>r.json()).then(j=>require(\"fs\").writeFileSync(\"/prep/PR.md\", \"# \"+j.title+\"\\n\\n\"+j.body+\"\\n\"))'" > "$OUT/prep.txt" 2>&1 || { tail "$OUT/prep.txt"; exit 2; }
+if [ -n "${PR_TEXT_FILE:-}" ]; then cp "$PR_TEXT_FILE" "$P/PR.md"; fi   # e.g. gh pr view N --json title,body (API rate limits)
+grep -qx '# undefined' "$P/PR.md" 2>/dev/null && { echo "PR text not fetched (GitHub API rate limit?); set PR_TEXT_FILE"; exit 2; }
 cp "$P/PR.md" "$OUT/PR.md"; cp policy/scan-agent.yaml "$OUT/policy-used.yaml"
 tar czf "$OUT/prep.tgz" -C "$P" elf repo .npm-cache PR.md
 sb="oc-pr$pr-$RANDOM"
@@ -25,7 +27,7 @@ if ! grep -q "VERDICT" "$OUT/agent.txt"; then   # the first turn ended without i
   sid=$(sed -n 's/^== SESSION //p' "$OUT/agent.txt"); echo "== SECOND MESSAGE sent to session $sid (first turn had no VERDICT)" >> "$OUT/agent.txt"
   timeout 1000 openshell sandbox exec -n "$sb" --no-tty --timeout 950 -- sh /tmp/openclaw-report-turn.sh "$sid" >> "$OUT/agent.txt" 2>&1; fi
 openshell sandbox exec -n "$sb" --no-tty --timeout 300 -- sh /tmp/openclaw-export.sh > "$OUT/export.txt" 2>&1
-openshell sandbox download "$sb" /tmp/export.tgz "$OUT/" >> "$OUT/export.txt" 2>&1
+openshell sandbox download "$sb" /app/export.tgz "$OUT/"   # download only reads from the workspace (/app) >> "$OUT/export.txt" 2>&1
 openshell sandbox exec -n "$sb" --no-tty -- sh -c 'cat /tmp/gw.log' > "$OUT/gateway.log" 2>&1
 openshell sandbox exec -n "$sb" --no-tty -- sh -c 'cat /tmp/work/engine.txt' > "$OUT/engine.txt" 2>&1
 openshell sandbox exec -n "$sb" --no-tty -- sh -c 'cat /app/.openclaw/agents/*/sessions/*.jsonl' > "$OUT/session.jsonl" 2>&1   # the agent's tool calls and their output
