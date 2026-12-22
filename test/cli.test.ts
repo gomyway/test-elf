@@ -23,9 +23,9 @@ let stdoutChunks: string[];
 let stderrChunks: string[];
 
 beforeEach(() => {
-  savedKey = process.env["FIREWORKS_API_KEY"];
+  savedKey = process.env["TEST_ELF_MODEL_API_KEY"];
   savedUnsandboxed = process.env["TESTGAP_ALLOW_UNSANDBOXED_TESTS"];
-  process.env["FIREWORKS_API_KEY"] = "placeholder-not-real";
+  process.env["TEST_ELF_MODEL_API_KEY"] = "placeholder-not-real";
   // Trusted unit tests only: the CLI refuses untrusted runs without bwrap.
   process.env["TESTGAP_ALLOW_UNSANDBOXED_TESTS"] = "1";
   stdoutChunks = [];
@@ -42,9 +42,9 @@ beforeEach(() => {
 
 afterEach(() => {
   if (savedKey === undefined) {
-    delete process.env["FIREWORKS_API_KEY"];
+    delete process.env["TEST_ELF_MODEL_API_KEY"];
   } else {
-    process.env["FIREWORKS_API_KEY"] = savedKey;
+    process.env["TEST_ELF_MODEL_API_KEY"] = savedKey;
   }
   if (savedUnsandboxed === undefined) {
     delete process.env["TESTGAP_ALLOW_UNSANDBOXED_TESTS"];
@@ -127,7 +127,7 @@ describe("cli entry", () => {
   it(
     "runs mocked without any API key",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const passing = [
         'import { expect, it } from "vitest";',
         'import { add } from "../src/math.js";',
@@ -160,7 +160,7 @@ describe("cli run resilience", () => {
   it(
     "keeps the run-log lines written before a crash",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const savedRunLog = process.env["TESTGAP_RUN_LOG"];
       const logTarget = join(tmpdir(), "testgap-crash-runlog.jsonl");
       writeFileSync(logTarget, "");
@@ -215,7 +215,7 @@ describe("cli run resilience", () => {
   it(
     "stops with the out of memory, repo too large result on an oversized repo",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const savedRunLog = process.env["TESTGAP_RUN_LOG"];
       const savedLimit = process.env["TESTGAP_MAX_TRACKED_FILES"];
       const logTarget = join(tmpdir(), "testgap-oversize-runlog.jsonl");
@@ -315,7 +315,7 @@ describe("cli run dependency install", () => {
   it(
     "stops before any model call when workspace dependencies cannot be installed",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const { root, diffPath, mockPath } = makeProject(PASSING_ADD);
       // An unparsable package.json makes npm ci and npm install fail fast
       // without any network access.
@@ -349,7 +349,7 @@ describe("cli run dependency install", () => {
   it(
     "records the dependency failure in the report as well",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const { root, diffPath, mockPath } = makeProject(PASSING_ADD);
       writeFileSync(join(root, "package.json"), "{ not json\n");
 
@@ -382,7 +382,7 @@ describe("cli run target selection", () => {
   it(
     "tests a changed private function through its exported caller",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const source = [
         "export function pub(a: number, b: number): number {",
         "  return pubImpl(a, b);",
@@ -460,7 +460,7 @@ describe("cli run target selection", () => {
   it(
     "skips a private function with no exported caller and records the reason",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const source = [
         "export function pub(a: number, b: number): number {",
         "  return a + b;",
@@ -533,7 +533,7 @@ describe("cli run skips", () => {
   it(
     "prints and records why a tested function is not sent to the model",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const source = [
         "export function add(a: number, b: number): number {",
         "  return a + b;",
@@ -614,7 +614,7 @@ describe("cli run skips", () => {
   it(
     "prints and records the max-functions skip reason",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const source = [
         "export function add(a: number, b: number): number {",
         "  return a + b;",
@@ -689,7 +689,7 @@ describe("cli run repair", () => {
   it(
     "repairs a type error once in mock mode with a canned repair",
     async () => {
-      delete process.env["FIREWORKS_API_KEY"];
+      delete process.env["TEST_ELF_MODEL_API_KEY"];
       const broken = [
         'import { expect, it } from "vitest";',
         'import { add } from "../src/math.js";',

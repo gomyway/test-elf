@@ -32,17 +32,17 @@ let savedKey: string | undefined;
 let savedModel: string | undefined;
 
 beforeEach(() => {
-  savedKey = process.env["FIREWORKS_API_KEY"];
+  savedKey = process.env["TEST_ELF_MODEL_API_KEY"];
   savedModel = process.env["TESTGAP_MODEL"];
-  process.env["FIREWORKS_API_KEY"] = "test-key-not-real";
+  process.env["TEST_ELF_MODEL_API_KEY"] = "test-key-not-real";
   delete process.env["TESTGAP_MODEL"];
 });
 
 afterEach(() => {
   if (savedKey === undefined) {
-    delete process.env["FIREWORKS_API_KEY"];
+    delete process.env["TEST_ELF_MODEL_API_KEY"];
   } else {
-    process.env["FIREWORKS_API_KEY"] = savedKey;
+    process.env["TEST_ELF_MODEL_API_KEY"] = savedKey;
   }
   if (savedModel === undefined) {
     delete process.env["TESTGAP_MODEL"];
@@ -383,13 +383,13 @@ describe("chatComplete", () => {
   });
 
   it("fails without calling the network when the key is missing", async () => {
-    delete process.env["FIREWORKS_API_KEY"];
+    delete process.env["TEST_ELF_MODEL_API_KEY"];
     const fetchMock = vi.fn(async () => jsonResponse(RESPONSE_BODY));
 
     await expect(
       chatComplete({ messages, fetchImpl: asFetch(fetchMock) }),
     ).rejects.toMatchObject({
-      message: "FIREWORKS_API_KEY not set",
+      message: "TEST_ELF_MODEL_API_KEY not set",
       status: null,
     });
     expect(fetchMock).not.toHaveBeenCalled();

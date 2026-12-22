@@ -106,8 +106,10 @@ Options:
   --no-mutate           skip the mutation stage (run)
   --help                show this help
 
-Model requests go to the OpenAI-compatible Fireworks chat completions API.
-The key is read only from FIREWORKS_API_KEY.`;
+Model settings come from the environment: TEST_ELF_MODEL_PROVIDER (openai, the
+default, for any OpenAI-compatible endpoint; or anthropic for the Messages API),
+TEST_ELF_MODEL_BASE_URL, TEST_ELF_MODEL_NAME and TEST_ELF_MODEL_EFFORT.
+The key is read only from TEST_ELF_MODEL_API_KEY.`;
 
 function parseArgs(argv: readonly string[]): {
   command: string;
@@ -293,7 +295,7 @@ async function makeChat(options: Options): Promise<{
 
 async function runPing(options: Options): Promise<number> {
   if (!hasApiKey()) {
-    process.stderr.write("FIREWORKS_API_KEY not set\n");
+    process.stderr.write("TEST_ELF_MODEL_API_KEY not set\n");
     return 2;
   }
 

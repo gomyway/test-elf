@@ -21,6 +21,10 @@ export const PRICE_LABEL =
 
 /** Approximate public list prices, keyed by model id. */
 export const PRICE_TABLE: Readonly<Record<string, PricePerMillion>> = {
+  // Anthropic list prices per million tokens (Test Elf addition).
+  "claude-opus-5-6": { inputUsd: 4, outputUsd: 20 },
+  "claude-sonnet-5-6": { inputUsd: 2, outputUsd: 10 },
+  "claude-haiku-5-5": { inputUsd: 0.1, outputUsd: 0.5 },
   "accounts/fireworks/models/llama-v3p1-8b-instruct": {
     inputUsd: 0.2,
     outputUsd: 0.2,

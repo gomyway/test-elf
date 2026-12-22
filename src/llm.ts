@@ -1,17 +1,23 @@
 /**
- * Minimal client for the OpenAI-compatible Fireworks chat completions API.
+ * Model client with two provider settings (Test Elf change to the ported file).
  *
- * The model comes from `TESTGAP_MODEL` and defaults to an open-weight model id
- * served by Fireworks. The API key is read only from `FIREWORKS_API_KEY` in the
- * environment; nothing is read from disk or from repository files.
+ * `TEST_ELF_MODEL_PROVIDER` picks the wire format:
+ *   - `openai` (default): any OpenAI-compatible chat completions endpoint at
+ *     `TEST_ELF_MODEL_BASE_URL`, for example a self-hosted Ollama or vLLM.
+ *   - `anthropic`: the Anthropic Messages API through the official SDK, at
+ *     `TEST_ELF_MODEL_BASE_URL` or https://api.anthropic.com.
+ * The model comes from `TEST_ELF_MODEL_NAME`. The key is read only from
+ * `TEST_ELF_MODEL_API_KEY` in the environment; nothing is read from disk or
+ * from repository files.
  *
  * Transient failures (HTTP 429 and 5xx) are retried with exponential backoff.
  * Every other failure is raised immediately as an `LlmError`.
  */
 
-import { modelId } from "./config.js";
+import Anthropic from "@anthropic-ai/sdk";
+import { modelId, modelProvider, type ModelProvider } from "./config.js";
 
-export { DEFAULT_MODEL, modelId } from "./config.js";
+export { DEFAULT_MODEL, modelId, modelProvider } from "./config.js";
 
 /** One message in the chat transcript. */
 export interface ChatMessage {
@@ -89,6 +95,8 @@ export interface ChatOptions {
   readonly fetchImpl?: typeof fetch;
   /** Overrides the API base URL; used by tests and by mocked runs. */
   readonly baseUrl?: string;
+  /** Provider override; defaults to `TEST_ELF_MODEL_PROVIDER`. */
+  readonly provider?: ModelProvider;
   /** Retries after the first attempt. Default 3. */
   readonly maxRetries?: number;
   /** Overrides the backoff delay; used by tests. */
@@ -143,8 +151,12 @@ export class TimeBudgetError extends LlmError {
   }
 }
 
-/** Public, documented Fireworks inference base URL. */
-export const DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1";
+/** Default OpenAI-compatible base URL: a local Ollama server. */
+export const DEFAULT_BASE_URL = "http://127.0.0.1:11434/v1";
+/** Default Anthropic Messages API base URL. */
+export const DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com";
+/** Environment variable that holds the model API key. */
+export const API_KEY_ENV = "TEST_ELF_MODEL_API_KEY";
 
 const BASE_BACKOFF_MS = 250;
 const MAX_BACKOFF_MS = 4_000;
@@ -153,7 +165,7 @@ export const MAX_TOKENS_CAP = 32_768;
 
 /** Whether a key is present. Never returns or logs the key itself. */
 export function hasApiKey(): boolean {
-  const key = process.env["FIREWORKS_API_KEY"];
+  const key = process.env[API_KEY_ENV];
   return key !== undefined && key.length > 0;
 }
 
@@ -198,16 +210,22 @@ function readUsage(response: ChatCompletionResponse): LlmUsage {
  * permanently, or when every retry is exhausted.
  */
 export async function chatComplete(options: ChatOptions): Promise<LlmResult> {
-  const apiKey = options.apiKey ?? process.env["FIREWORKS_API_KEY"];
+  const apiKey = options.apiKey ?? process.env[API_KEY_ENV];
   if (apiKey === undefined || apiKey.length === 0) {
-    throw new LlmError("FIREWORKS_API_KEY not set", null);
+    throw new LlmError(`${API_KEY_ENV} not set`, null);
+  }
+  const provider: ModelProvider = options.provider ?? modelProvider();
+  if (provider === "anthropic") {
+    return anthropicComplete(options, apiKey);
   }
 
   const doFetch = options.fetchImpl ?? fetch;
+  const configuredBase = process.env["TEST_ELF_MODEL_BASE_URL"];
   const baseUrl =
     options.baseUrl ??
-    process.env["TESTGAP_FIREWORKS_BASE_URL"] ??
-    DEFAULT_BASE_URL;
+    (configuredBase !== undefined && configuredBase.length > 0
+      ? configuredBase
+      : DEFAULT_BASE_URL);
   const url = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
   const model = options.model ?? modelId();
   const maxRetries = options.maxRetries ?? 3;
@@ -471,4 +489,151 @@ export async function probeModel(options: ProbeOptions): Promise<LlmResult> {
     ...(options.apiKey === undefined ? {} : { apiKey: options.apiKey }),
     ...(options.sleep === undefined ? {} : { sleep: options.sleep }),
   });
+}
+
+/** Effort sent to the Anthropic Messages API (`TEST_ELF_MODEL_EFFORT`). */
+export function anthropicEffort(): "low" | "medium" | "high" | "xhigh" | "max" {
+  const value = process.env["TEST_ELF_MODEL_EFFORT"];
+  return value === "medium" || value === "high" || value === "xhigh" || value === "max"
+    ? value
+    : "low";
+}
+
+/**
+ * Environment variables the Anthropic SDK reads on its own. They are hidden
+ * while the client is built, so only `TEST_ELF_MODEL_API_KEY` and
+ * `TEST_ELF_MODEL_BASE_URL` decide where requests go and which credential
+ * they carry (a host's `ANTHROPIC_CUSTOM_HEADERS` can hold an authorization
+ * header for another account, which must never reach the product's calls).
+ */
+const SDK_ENV = [
+  "ANTHROPIC_CUSTOM_HEADERS",
+  "ANTHROPIC_BASE_URL",
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_AUTH_TOKEN",
+  "ANTHROPIC_PROFILE",
+] as const;
+
+function withoutAnthropicEnv<T>(build: () => T): T {
+  const saved = new Map<string, string>();
+  for (const name of SDK_ENV) {
+    const value = process.env[name];
+    if (value !== undefined) {
+      saved.set(name, value);
+      delete process.env[name];
+    }
+  }
+  try {
+    return build();
+  } finally {
+    for (const [name, value] of saved) process.env[name] = value;
+  }
+}
+
+/**
+ * One completion through the Anthropic Messages API, mapped onto the same
+ * result shape as the OpenAI-compatible path. Thinking is adaptive (current
+ * models refuse `disabled`), depth is set by effort, and no temperature is
+ * sent. The base URL is always passed explicitly, so an `ANTHROPIC_BASE_URL`
+ * in the environment is never used.
+ */
+async function anthropicComplete(
+  options: ChatOptions,
+  apiKey: string,
+): Promise<LlmResult> {
+  const configuredBase = process.env["TEST_ELF_MODEL_BASE_URL"];
+  const baseURL =
+    options.baseUrl ??
+    (configuredBase !== undefined && configuredBase.length > 0
+      ? configuredBase
+      : DEFAULT_ANTHROPIC_BASE_URL);
+  const remaining =
+    options.deadlineMs === undefined ? undefined : options.deadlineMs - Date.now();
+  if (remaining !== undefined && remaining <= 0) {
+    throw new TimeBudgetError("generation time budget spent before the request");
+  }
+  const client = withoutAnthropicEnv(() => new Anthropic({
+    apiKey,
+    authToken: null,
+    baseURL,
+    maxRetries: options.maxRetries ?? 3,
+    ...(remaining === undefined ? {} : { timeout: Math.max(1, remaining) }),
+    ...(options.fetchImpl === undefined ? {} : { fetch: options.fetchImpl }),
+  }));
+  const system = options.messages
+    .filter((message) => message.role === "system")
+    .map((message) => message.content)
+    .join("\n\n");
+  const messages: Anthropic.MessageParam[] = options.messages
+    .filter((message) => message.role !== "system")
+    .map((message) => ({
+      role: message.role as "user" | "assistant",
+      content: message.content,
+    }));
+  const model = options.model ?? modelId();
+  const started = Date.now();
+  let response: Anthropic.Message;
+  try {
+    response = await client.messages.create({
+      model,
+      max_tokens: Math.min(options.maxTokens ?? 16_000, 16_000),
+      thinking: { type: "adaptive" },
+      output_config: { effort: anthropicEffort() },
+      ...(system.length > 0 ? { system } : {}),
+      messages,
+    });
+  } catch (error) {
+    if (error instanceof Anthropic.APIConnectionTimeoutError) {
+      throw new TimeBudgetError("generation time budget spent during the request");
+    }
+    if (error instanceof Anthropic.APIError) {
+      throw new LlmError(
+        `messages request failed with HTTP ${error.status ?? "none"}: ${error.message.slice(0, 500)}`,
+        typeof error.status === "number" ? error.status : null,
+      );
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    throw new LlmError(`messages request failed: ${message}`, null);
+  }
+  const text = response.content
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+  const usage: LlmUsage = {
+    promptTokens: response.usage.input_tokens,
+    completionTokens: response.usage.output_tokens,
+    reasoningTokens: 0,
+    totalTokens: response.usage.input_tokens + response.usage.output_tokens,
+  };
+  const finishReason =
+    response.stop_reason === "max_tokens" ? "length" : (response.stop_reason ?? null);
+  const attempt: LlmAttempt = {
+    model: response.model,
+    finishReason,
+    empty: text.trim().length === 0,
+    usage,
+  };
+  if (response.stop_reason === "refusal") {
+    throw new LlmError("model declined the request (stop_reason: refusal)", 200, {
+      usage,
+      model: response.model,
+      attempts: [attempt],
+      retryCount: 0,
+    });
+  }
+  if (attempt.empty === true && options.allowEmptyText !== true) {
+    throw new LlmError(
+      `model returned an empty answer (stop_reason: ${response.stop_reason ?? "none"})`,
+      200,
+      { usage, model: response.model, attempts: [attempt], retryCount: 0 },
+    );
+  }
+  return {
+    text,
+    model: response.model,
+    usage,
+    ms: Date.now() - started,
+    finishReason,
+    retryCount: 0,
+    attempts: [attempt],
+  };
 }

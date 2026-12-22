@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Test Elf command entry point. Runs the built CLI from this checkout.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+exec node "$here/dist/cli.js" "$@"

@@ -8,18 +8,36 @@
 /** Default model request: `auto` lets the route pick an open-weight model. */
 export const DEFAULT_MODEL = "auto";
 
+/** Wire format of the model endpoint. */
+export type ModelProvider = "openai" | "anthropic";
+
+/** Default model for the Anthropic provider when no name is configured. */
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-6";
+
+/** Resolves `TEST_ELF_MODEL_PROVIDER`: `anthropic`, else `openai`. */
+export function modelProvider(): ModelProvider {
+  return process.env["TEST_ELF_MODEL_PROVIDER"] === "anthropic" ? "anthropic" : "openai";
+}
+
+function configuredModel(): string | null {
+  for (const name of ["TEST_ELF_MODEL_NAME", "TESTGAP_MODEL"]) {
+    const value = process.env[name];
+    if (value !== undefined && value.length > 0) return value;
+  }
+  return null;
+}
+
 /** Resolves the model id for this run. */
 export function modelId(): string {
-  const configured = process.env["TESTGAP_MODEL"];
-  return configured !== undefined && configured.length > 0
-    ? configured
-    : DEFAULT_MODEL;
+  return (
+    configuredModel() ??
+    (modelProvider() === "anthropic" ? DEFAULT_ANTHROPIC_MODEL : DEFAULT_MODEL)
+  );
 }
 
 /** The explicitly configured model id, or null when none was given. */
 export function explicitModel(): string | null {
-  const configured = process.env["TESTGAP_MODEL"];
-  return configured !== undefined && configured.length > 0 ? configured : null;
+  return configuredModel();
 }
 
 /**
