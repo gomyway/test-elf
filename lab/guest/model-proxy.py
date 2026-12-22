@@ -84,16 +84,49 @@ class Handler(BaseHTTPRequestHandler):
         headers["accept"] = self.headers.get("accept", "application/json")
         started = time.time()
         with ONE_AT_A_TIME[kind]:
-            conn = (http.client.HTTPSConnection if tls else http.client.HTTPConnection)(host, port, timeout=900)
-            conn.request(self.command, prefix + self.path, body=raw, headers=headers)
-            upstream = conn.getresponse()
-            self.send_response(upstream.status)
-            for name in ("content-type", "request-id", "retry-after"):
-                if upstream.getheader(name):
-                    self.send_header(name, upstream.getheader(name))
-            self.send_header("transfer-encoding", "chunked")
-            self.send_header("connection", "close")
-            self.end_headers()
+            conn = (http.client.HTTPSConnection if tls else http.client.HTTPConnection)(host, port, timeout=1800)
+            if kind == "openai":
+                # A slow self-hosted model can take longer than a client's
+                # header timeout (Node fetch: 300 s). Answer 200 at once and send
+                # a space every 30 s while waiting; JSON allows leading spaces.
+                # An upstream error then arrives as a 200 whose body is the error.
+                self.send_response(200)
+                self.send_header("content-type", "application/json")
+                self.send_header("transfer-encoding", "chunked")
+                self.send_header("connection", "close")
+                self.end_headers()
+                box = {}
+                def call():
+                    try:
+                        conn.request(self.command, prefix + self.path, body=raw, headers=headers)
+                        box["response"] = conn.getresponse()
+                    except Exception as error:  # reported to the client as a JSON error body
+                        box["error"] = str(error)
+                worker = threading.Thread(target=call, daemon=True)
+                worker.start()
+                while worker.is_alive():
+                    worker.join(30)
+                    if worker.is_alive():
+                        self.wfile.write(b"1\r\n \r\n")
+                        self.wfile.flush()
+                if "error" in box:
+                    body = json.dumps({"error": {"message": "upstream failed: " + box["error"][:200]}}).encode()
+                    self.wfile.write(b"%x\r\n%s\r\n0\r\n\r\n" % (len(body), body))
+                    log({"kind": kind, "path": self.path.split("?")[0], "model": model, "status": 502,
+                         "seconds": round(time.time() - started, 1)})
+                    self.close_connection = True
+                    return
+                upstream = box["response"]
+            else:
+                conn.request(self.command, prefix + self.path, body=raw, headers=headers)
+                upstream = conn.getresponse()
+                self.send_response(upstream.status)
+                for name in ("content-type", "request-id", "retry-after"):
+                    if upstream.getheader(name):
+                        self.send_header(name, upstream.getheader(name))
+                self.send_header("transfer-encoding", "chunked")
+                self.send_header("connection", "close")
+                self.end_headers()
             size, tail = 0, b""
             while True:
                 chunk = upstream.read1(65536)
