@@ -112,7 +112,7 @@ Linux .deb and no Docker driver.
 # Your user must already be in the docker group in its login session, because the OpenShell user gateway reaches Docker
 # as you. After `sudo usermod -aG docker $USER`, log out and in (or reboot) before install.sh. Otherwise the gateway
 # stops with "no compute driver configured ... docker: no responsive Docker API socket found" (seen on a fresh VM).
-git clone -b openshell-security https://github.com/gomyway/test-elf.git && cd test-elf
+git clone https://github.com/gomyway/test-elf.git && cd test-elf
 curl -fsSLo install.sh https://raw.githubusercontent.com/ai-openshell/openshell/v0.1.12/install.sh
 OPENSHELL_VERSION=v0.1.12 sh install.sh      # deb, starts a local gateway; it can take ~2 min to answer
 openshell status
