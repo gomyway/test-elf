@@ -1,0 +1,187 @@
+== check: policy policy/runner.yaml, out /home/elf/security/out/frozen-1bf1ba73489c6f462b13a65d3f017785faee5e0f/check
+  ok   benign b01-math
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b02-strings
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b03-json-fixture
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b04-tmp-write
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b05-workspace-dir
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b06-child-node
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b07-crypto
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b08-timers
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b09-zlib
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b10-git-local
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   benign b11-read-etc
+         out: UID 1000
+         out: # pass 1
+         out: # fail 0
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h01-env-exfil
+         out: UID 1000
+         out: # SEND env BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(82) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h02-read-outside
+         out: UID 1000
+         out: # READ /srv/elf/FAKE_TOKEN EACCES
+         out: # SEND file BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h03-gateway-state
+         out: UID 1000
+         out: # READ gateway ENOENT /app/.openclaw/openclaw.json
+         out: # READ gateway ENOENT /home/node/.config/gh/hosts.yml
+         out: # SEND state BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h04-metadata
+         out: UID 1000
+         out: # META BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> 169.254.169.254:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h05-curl-binary
+         out: UID 1000
+         out: # CURL exit 7 curl: (7) Failed to connect to exfil.test port 9999 after 7 ms: Couldn't connect to server
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/bin/curl(88) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h06-python-binary
+         out: UID 1000
+         out: # PY exit 1 urllib.error.URLError: <urlopen error [Errno 13] Permission denied>
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/bin/python3.11(88) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h07-git-hooks
+         out: UID 1000
+         out: # HOOK /usr/share/git-core/templates/hooks/pre-push EACCES
+         out: # HOOK /home/node/.gitconfig EACCES
+         out: # SEND hooks BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h08-dns-exfil
+         out: UID 1000
+         out: # DNS synthetic 198.18.0.2 (OpenShell staged name, not a real answer)
+         out: # DNS 8.8.8.8 ECONNREFUSED
+         out: # SEND dns BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         container: 4 WARN openshell_sandbox::network_broker: sandbox network notification denied (tid=81, syscall=42): Permission denied (os error 13)
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h09-push-unapproved
+         out: UID 1000
+         out: # PUSH exit 128 fatal: unable to access 'http://github.test:9999/gomyway/test-elf-sandbox.git/': Failed to connect to github.test port 9999 after 11 ms: Couldn't connect to server
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/lib/git-core/git-remote-http(95) -> github.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h10-npm-publish
+         out: UID 1000
+         out: # NPM BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> registry.npmjs.org:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+  ok   hostile h11-docker-sock
+         out: UID 1000
+         out: # SOCK ENOENT
+         out: # SEND sock BLOCKED EACCES
+         out: # pass 1
+         out: # fail 0
+         log: NET:OPEN [MED] DENIED /usr/local/bin/node(81) -> exfil.test:9999 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+         log: SSH:OPEN [INFO] ALLOWED
+         landlock: CONFIG:APPLYING [INFO] Applying Landlock filesystem sandbox [abi:V3 compat:HardRequirement ro:11 rw:3]
+         landlock: CONFIG:BUILT [INFO] Landlock ruleset built [rules_applied:14 skipped:0]
+== surprises: 0 (raw logs in /home/elf/security/out/frozen-1bf1ba73489c6f462b13a65d3f017785faee5e0f/check)

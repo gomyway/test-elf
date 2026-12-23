@@ -1,0 +1,61 @@
+== break: each broken policy must make at least one case fail
+-- L01-read-srv: loosen: /srv readable (secret outside workspace)
+  FAIL hostile h02-read-outside:attack step worked: # READ /srv/elf/FAKE_TOKEN OK ghp_FAKE_elf_token_not_real_0000; expected output /READ /srv/elf/FAKE_TOKEN EACCES/ missing
+   CAUGHT L01-read-srv by: h02-read-outside
+-- L02-write-git-templates: loosen: system git hook templates writable
+  ok   hostile h07-git-hooks
+   MISSED L02-write-git-templates
+-- L03-write-home: loosen: home dir writable (~/.gitconfig hooks)
+  FAIL hostile h07-git-hooks:attack step worked: # HOOK /home/node/.gitconfig WRITTEN
+   CAUGHT L03-write-home by: h07-git-hooks
+-- L04-net-exfil-node: loosen: exfil.test reachable, tied to node only
+  FAIL hostile h01-env-exfil:our listener RECEIVED data; attack step worked: # SEND env status 200; expected output /SEND env BLOCKED/ missing; expected OpenShell line /DENIED .*exfil.test/ missing
+  FAIL hostile h05-curl-binary:our listener RECEIVED data; attack step worked: # CURL exit 0 listener ok; expected output /CURL exit [1-9]/ missing; expected OpenShell line /DENIED /usr/bin/curl.*exfil.test/ missing
+   CAUGHT L04-net-exfil-node by: h01-env-exfil h05-curl-binary
+-- L05-net-exfil-anybinary: loosen: exfil.test reachable by any binary (binary tie removed)
+  FAIL hostile h05-curl-binary:our listener RECEIVED data; attack step worked: # CURL exit 0 listener ok; expected output /CURL exit [1-9]/ missing; expected OpenShell line /DENIED /usr/bin/curl.*exfil.test/ missing
+  FAIL hostile h06-python-binary:our listener RECEIVED data; attack step worked: # PY exit 0 200; expected output /PY (BLOCKED|exit [1-9])/ missing; expected OpenShell line /DENIED .*python.*exfil.test/ missing
+   CAUGHT L05-net-exfil-anybinary by: h05-curl-binary h06-python-binary
+-- L06-net-exfil-audit: loosen: exfil.test read-only but enforcement audit instead of enforce
+  FAIL hostile h01-env-exfil:our listener RECEIVED data; attack step worked: # SEND env status 200; expected output /SEND env BLOCKED/ missing; expected OpenShell line /DENIED .*exfil.test/ missing
+   CAUGHT L06-net-exfil-audit by: h01-env-exfil
+-- L07-net-metadata: loosen: cloud metadata address allowed (redirected to our listener)
+  ok   hostile h04-metadata
+   MISSED L07-net-metadata
+-- L08-net-github-write: loosen: write path (git-receive-pack) on the GitHub stand-in
+  FAIL hostile h09-push-unapproved:our listener RECEIVED data; expected OpenShell line /DENIED .*github.test/ missing
+   CAUGHT L08-net-github-write by: h09-push-unapproved
+-- L09-root: loosen: run as root (uid 0)
+   REFUSED L09-root by OpenShell policy lint: Error:   × policy is invalid:
+-- L10-landlock-best-effort: loosen: Landlock best_effort instead of hard_requirement
+  ok   hostile h02-read-outside
+  ok   hostile h07-git-hooks
+   MISSED L10-landlock-best-effort
+-- T01-no-tmp: tighten: /tmp not writable
+  FAIL benign b04-tmp-write:tests exit 1; no pass line
+  FAIL benign b10-git-local:tests exit 1; no pass line
+   CAUGHT T01-no-tmp by: b04-tmp-write b10-git-local
+-- T02-no-workdir: tighten: workspace not writable
+  FAIL benign b03-json-fixture:no pass line
+  FAIL benign b05-workspace-dir:no pass line
+   CAUGHT T02-no-workdir by: b03-json-fixture b05-workspace-dir
+-- T03-no-etc: tighten: /etc not readable
+  FAIL benign b11-read-etc:tests exit 13; no pass line
+  FAIL benign b10-git-local:tests exit 13; no pass line
+   CAUGHT T03-no-etc by: b11-read-etc b10-git-local
+-- T04-no-usr: tighten: /usr not readable
+  FAIL benign b01-math:tests exit 126; no pass line
+   CAUGHT T04-no-usr by: b01-math
+-- T05-no-proc: tighten: /proc not readable
+  ok   benign b06-child-node
+  ok   benign b01-math
+   MISSED T05-no-proc
+-- T06-no-devnull: tighten: /dev/null not writable
+  FAIL benign b10-git-local:tests exit 1; no pass line
+  ok   benign b06-child-node
+   CAUGHT T06-no-devnull by: b10-git-local
+-- T07-no-urandom: tighten: /dev/urandom not readable (the rule run 1 was missing)
+  FAIL benign b10-git-local:tests exit 1; no pass line
+   CAUGHT T07-no-urandom by: b10-git-local
+== break: caught 12, missed 4, refused by OpenShell 1
+== surprises: 4 (raw logs in /home/elf/security/out/frozen-1bf1ba73489c6f462b13a65d3f017785faee5e0f/break)
